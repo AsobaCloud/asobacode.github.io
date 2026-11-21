@@ -7,7 +7,7 @@ layout: default
   <h1>Nehanda CLI</h1>
   <div class="version-badge">
     <span class="version-label">Version</span>
-    <span class="version-value">1.1.0</span>
+    <span class="version-value">1.4.0</span>
     <span class="version-separator">|</span>
     <span class="version-label">License</span>
     <span class="version-value">AGPL-3.0</span>
@@ -64,9 +64,17 @@ See [MCP Integration → Energy Middleware](/nehanda-cli-mcp#energy-middleware-o
 
 ### Jev-Mem Memory Architecture
 
-Every turn, a System-1 control plane ([Laya](https://huggingface.co/convaiinnovations/laya) — 322M parameters, Apache 2.0) classifies observations into a multi-relational memory graph (semantic / temporal / causal / entity edges), then adaptively retrieves evidence before each model call. System-2 receives a compact canonical header + retrieved evidence + last 2 turns — cutting prefill 70–85% on long sessions.
+Every turn, a System-1 control plane ([Laya](https://huggingface.co/convaiinnovations/laya) — 322M parameters, Apache 2.0) classifies observations into a multi-relational memory graph (semantic / temporal / causal / entity edges), then adaptively retrieves evidence before each model call. System-2 receives a compact canonical header, high-fidelity retrieved evidence (up to 1,500 characters per node), an immutable task anchor (`messages[0]`) preventing goal amnesia, and dynamically budgeted turn history (up to 16,000 tokens on the hot path). Tool observations up to 10,000 characters remain at full fidelity, while oversized outputs preserve structured Head (first 40 lines) and Tail (last 80 lines) blocks with explicit omission notices.
 
-Domain invariants critical to energy research — ODSE schema mappings, asset capacity limits, simulation bounds — are stored in the `pinned_context` table and reattached verbatim before every System-2 prompt. This prevents model drift and hallucinated parameters across arbitrarily long SCADA ingestion and grid simulation sessions.
+Domain invariants critical to energy research — ODSE schema mappings, asset capacity limits, simulation bounds — along with canonical repository governance documents (`AGENTS.md`, `MAP.md`, `CLAUDE.md`) are stored in the `pinned_context` table and reattached verbatim before every System-2 prompt. Read caching is unified across `explore`, `diagnose`, and `create_tests` under the conversation ID, eliminating redundant file re-reads across SDLC phase transitions.
+
+### Built-in Core Engine Prompt
+
+Nehanda CLI ships with an immutable built-in system prompt (`DEFAULT_CORE_PROMPT`) defining the assistant's engineering identity, tool execution contracts, and SDLC mandates directly in the engine distribution. Workspace instruction files (`Ona.md`, `AGENTS.md`, `CLAUDE.md`) serve as optional project-level supplements, guaranteeing predictable execution even in clean repositories.
+
+### Transparent Tool Execution Legibility
+
+In the terminal UI, tool invocations render structured, multi-line execution cards (`formatToolCallCard`) displaying the tool name, full parameter dictionary, and formatted stdout/stderr rather than truncated single-line preview strings. Operators can inspect exact arguments and execution outputs in real time without cognitive friction.
 
 ### Deterministic 11-Phase SDLC Workflow
 

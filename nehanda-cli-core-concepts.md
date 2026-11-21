@@ -406,16 +406,18 @@ Before each System-2 prompt is composed, Jev-Mem runs an adaptive beam-search re
 
 System 2 receives:
 1. The canonical System 1 state block.
-2. The retrieved evidence beam.
-3. Only the last two conversation turns.
+2. The retrieved evidence beam (up to 1,500 characters of actionable code per node).
+3. An immutable task anchor (`messages[0]`) preserving the user's initial problem statement against turn eviction.
+4. A dynamically token-budgeted turn window (up to 16,000 tokens on the hot path).
+5. SWE-agent non-destructive observation boundaries (up to 10,000 characters in full fidelity, and structured Head/Tail line preservation for oversized outputs).
 
-This cuts prompt prefill tokens by **70% to 85%**, ensuring lightning-fast responses and laser-sharp focus even after fifty consecutive turns.
+This cuts prompt prefill tokens by **70% to 85%**, ensuring lightning-fast responses and laser-sharp focus even after fifty consecutive turns without suffering goal amnesia.
 
-### Pinned Domain Invariants
+### Pinned Domain Invariants & Canonical Documents
 
-Certain facts must never be subject to summarization or forgetting. In energy systems engineering, these include telemetry schemas (ODSE), grid safety limits, and architectural rules. 
+Certain facts must never be subject to summarization or forgetting. In energy systems engineering, these include telemetry schemas (ODSE), grid safety limits, and architectural rules. In addition, canonical repository governance documents (`AGENTS.md`, `MAP.md`, `CLAUDE.md`) read during engineering phases are automatically pinned to protect mission-critical rules from compaction.
 
-Nehanda CLI stores these in a dedicated SQLite table called `pinned_context`. Pinned blocks bypass all compression routines and are attached verbatim to every model prompt. This guarantees that critical domain constraints remain permanently grounded throughout long engineering sessions.
+Nehanda CLI stores these in a dedicated SQLite table called `pinned_context`. Pinned blocks bypass all compression routines and are attached verbatim to every model prompt. Furthermore, the read deduplication cache is unified across `explore`, `diagnose`, and `create_tests` under the conversation ID, guaranteeing that critical constraints and core documentation remain permanently grounded without redundant disk re-reads.
 
 ---
 

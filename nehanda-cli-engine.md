@@ -105,12 +105,14 @@ The prompt is durably written to `transcript_entries` in the local SQLite databa
 ### 3. Jev-Mem Hot Path & Laya System-1 Control Plane
 Nehanda uses a two-tier neural architecture:
 * **System-1 (Laya):** Primed into memory on startup (`method: 'load'`), Laya is a 322M non-autoregressive classifier. It ingests the latest transcript observations, updates memory graph relation edges (semantic, temporal, causal, entity), and sets the canonical state in `laya_jev_state`.
-* **Adaptive Evidence Retrieval:** Queries full-text search (`memories_fts`) and recency graphs to extract only pertinent memory anchors.
-* **Pinned Invariants:** Domain invariants (such as ODSE register maps, physical asset specs, and simulation bounds) are fetched from `pinned_context` and prepended verbatim to every System-2 prompt.
+* **Adaptive Evidence Retrieval:** Queries full-text search (`memories_fts`) and recency graphs to extract actionable memory anchors (up to 1,500 characters per node).
+* **Task Anchoring & Context Budgeting:** Preserves the initial user prompt (`messages[0]`) as an immutable task anchor and dynamically scales the active turn window up to 16,000 tokens on the hot path. Tool outputs up to 10,000 characters remain at full fidelity, with oversized outputs preserving structured Head (first 40 lines) and Tail (last 80 lines) blocks.
+* **Pinned Invariants:** Domain invariants (ODSE register maps, physical asset specs, simulation bounds) and auto-pinned canonical docs (`AGENTS.md`, `MAP.md`, `CLAUDE.md`) are fetched from `pinned_context` and prepended verbatim to every System-2 prompt.
 * **Prefill Reduction:** Cuts System-2 context size by 70–85% compared to raw transcript histories.
 
 ### 4. Phase Tool Masking & Grounded Facts
 The engine constructs the API system prompt dynamically:
+* Injects the immutable `DEFAULT_CORE_PROMPT` as the baseline identity and SDLC contract, supplemented by workspace files (`Ona.md`, `AGENTS.md`, `CLAUDE.md`) when present.
 * Injects a `[GROUNDED FACTS]` block containing the verified date, operating system, current working directory, and shell.
 * Strictly filters tool schemas based on the active SDLC phase. A model in the `explore` phase only receives `Read`, `Glob`, and `Grep` schemas.
 
@@ -122,7 +124,7 @@ When tool use blocks are detected:
 1. `PreToolUse` hook fires.
 2. The permission gate evaluates policies (`allow`, `deny`, or `ask`).
 3. If blocked by security rules, the interactive `BlockConfirmMenu` prompts the operator (`[A]` Session Approve, `[S]` Run in OS Sandbox, `[C]` Cancel).
-4. The tool executes, and elapsed runtime is measured.
+4. The tool executes, and elapsed runtime is measured. In the terminal UI, the tool call renders as a structured, multi-line execution card (`formatToolCallCard`) displaying the full parameter dictionary and formatted output streams.
 5. In SDLC testing phases, test runner outputs are parsed and classified for execution provenance (`test_executions` table).
 6. Tool outputs are appended to `transcript_entries` and streamed back into the conversation turn loop.
 

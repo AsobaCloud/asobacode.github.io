@@ -106,7 +106,7 @@ Stores the outputs and measured branch coverage for mandatory safety checks exec
 ## Memory & Domain Invariant Tables
 
 ### `pinned_context`
-Session-scoped domain invariants that survive context compaction unchanged. Used to persist ODSE schema mappings, asset capacity limits, simulation bounds, and other constants that must not be distilled or discarded during long sessions.
+Session-scoped domain invariants and canonical repository governance documents that survive context compaction unchanged. Used to persist ODSE schema mappings, asset capacity limits, simulation bounds, and auto-pinned canonical files (`AGENTS.md`, `MAP.md`, `CLAUDE.md`) that must not be distilled or discarded during long sessions.
 
 Unlike `memories`, pinned blocks are never passed to the distillation summariser. They are reattached verbatim at the start of every System-2 prompt, before the canonical Jev-Mem header and retrieved evidence.
 

@@ -35,7 +35,7 @@ Nehanda CLI ships with 21 built-in tools, 4 declarative safety checkers, a branc
 Reads file contents with line numbers. Supports pagination via `offset` and `limit`.
 * **Parameters:** `file_path` (string, required), `offset` (integer, optional), `limit` (integer, optional).
 * **Limits:** Files capped at 1,048,576 bytes (1 MB).
-* **Jev-Mem Integration:** In `explore` phase, successful reads populate durable memory nodes, and repeated canonical doc reads are cached.
+* **Jev-Mem Integration:** In `explore` phase, successful reads populate durable memory nodes. Reading canonical repository guidance (`AGENTS.md`, `MAP.md`, `CLAUDE.md`) automatically pins their full content to `pinned_context_blocks`. Read deduplication is unified across `explore`, `diagnose`, and `create_tests` under the conversation ID to prevent redundant re-reads across phase transitions.
 
 ### Write
 Creates or completely overwrites a file.
