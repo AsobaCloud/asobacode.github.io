@@ -1499,17 +1499,7 @@ h1[id], h2[id], h3[id], h4[id], h5[id], h6[id] {
 }
 
 .code-example-card pre {
-  background: var(--code-bg);
-  padding: 16px;
-  border-radius: 4px;
-  overflow-x: auto;
   margin-bottom: 12px;
-}
-
-.code-example-card code {
-  font-family: monospace;
-  font-size: 0.875rem;
-  color: var(--code-text);
 }
 
 .code-example-link {
