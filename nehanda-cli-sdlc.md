@@ -34,13 +34,13 @@ LLM prose, model claims, or arbitrary terminal commands cannot authorize phase t
 
 The runtime state machine operates across 11 canonical states, forming a closed, evidence-gated lifecycle:
 
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 780" width="100%" height="auto">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 780" width="100%" height="auto" role="img" aria-label="Interactive Mode 11-Phase State Machine">
   <!-- Canvas Background -->
   <rect width="960" height="780" rx="16" fill="#4551BF"/>
 
   <!-- Header Block -->
   <text x="32" y="36" font-family="'DM Sans', system-ui, sans-serif" font-size="14" font-weight="800" fill="#FFFFFF" letter-spacing="1.2">NEHANDA SDLC GOVERNANCE ENGINE — 11-PHASE STATE MACHINE</text>
-  <text x="32" y="52" font-family="'DM Sans', system-ui, sans-serif" font-size="11" font-weight="500" fill="#C7CCF2" letter-spacing="0.5">Deterministic Phase Progression · Execution Provenance Gated · Zero Unapproved Code Mutations</text>
+  <text x="32" y="52" font-family="'DM Sans', system-ui, sans-serif" font-size="11" font-weight="500" fill="#C7CCF2" letter-spacing="0.5">Interactive Mode · Deterministic Phase Progression · Execution Provenance Gated</text>
   <line x1="32" y1="62" x2="928" y2="62" stroke="#C7CCF2" stroke-opacity="0.3" stroke-width="1"/>
 
   <!-- COLUMN 1: Discovery, Diagnosis, Specification & Planning -->
@@ -246,7 +246,7 @@ The runtime state machine operates across 11 canonical states, forming a closed,
   <text x="604" y="112" text-anchor="middle" font-family="'DM Sans', system-ui, sans-serif" font-size="9" font-weight="800" fill="#FFFFFF" letter-spacing="0.8">RESET ACKNOWLEDGED</text>
 
   <!-- Legal Retry Backtracks (Red dashed paths in center) -->
-  <!-- verify -> implement (RED/GREEN failure) -->
+  <!-- verify -> implement -->
   <path d="M 522 508 C 470 508, 470 608, 522 608" stroke="#C85A5A" stroke-width="1.8" stroke-dasharray="4,3" fill="none"/>
   <polygon points="522,608 514,603 514,613" fill="#C85A5A"/>
   <rect x="444" y="549" width="70" height="16" rx="8" fill="#2E378C" stroke="#C85A5A" stroke-width="1"/>
@@ -300,7 +300,7 @@ Independent behavioral test authoring and failure verification.
 * **Tool Constraints:** Mutation is restricted strictly to test directories (`tests/**`, `test/**`). Production source code modifications are blocked.
 * **Execution Provenance (RED Gate):**
   * The test runner must be executed via `Bash`.
-  * The failure must be a genuine **assertion failure** (exit code ≠ 0 from a recognized test runner like `node`, `pytest`, `bash`).
+  * The failure must be a genuine **assertion failure** (exit code $\ne 0$ from a recognized test runner like `node`, `pytest`, `bash`).
   * Syntax errors, module import failures, runner crashes, timeouts, or simulated failures are rejected by the gate.
   * The execution details (command, failure digest, input hashes, timing) are recorded in `test_executions` (schema v4).
 
@@ -337,7 +337,7 @@ Static analysis, safety checkers, and branch coverage validation.
      * `node lib/scripts/js-safety-checker.cjs .` (JS/TS syntax and static integrity)
      * `bash lib/scripts/shell-safety-checker.sh .` (Shell script quoting, safety, and POSIX compliance)
      * `python3 lib/scripts/python-safety-checker.py .` (Python AST, type safety, and security checks)
-  2. **Production Branch Coverage:** Changed production files must demonstrate measured branch coverage ≥ 70%. A zero exit code without qualifying branch coverage is rejected.
+  2. **Production Branch Coverage:** Changed production files must demonstrate measured branch coverage $\ge 70\%$. A zero exit code without qualifying branch coverage is rejected.
 
 ### 9. `confirm_fix`
 Final human review and operator sign-off.
@@ -365,11 +365,11 @@ Transitions are strictly validated by `canTransition()` and `MANDATE_REJECT_REAS
 | `planning → implement` | Forward | Approved Plan Triad + Prior RED + Human `[y/N]` gate | Approved Plan Triad + prior RED required |
 | `implement → verify` | Forward | Implementation code applied to disk | Implementation not accepted / missing code |
 | `verify → safety` | Forward | Original unchanged regression passes GREEN | GREEN verification evidence required |
-| `safety → confirm_fix` | Forward | 3 safety checkers exit 0 + Branch coverage ≥ 70% | All 3 safety checkers + ≥70% coverage |
+| `safety → confirm_fix` | Forward | 3 safety checkers exit 0 + Branch coverage $\ge 70\%$ | All 3 safety checkers + ≥70% coverage |
 | `confirm_fix → done` | Forward | Affirmative operator confirmation | Operator did not confirm fix |
 | `done → idle` | Forward | Session reset acknowledgment | Session reset unacknowledged |
 | `verify → implement` | Retry | Failing regression (GREEN failure) | Legal retry edge on broken fix |
-| `safety → verify` | Retry | Checker failure or coverage < 70% | Legal retry edge on failed checker |
+| `safety → verify` | Retry | Checker failure or coverage $< 70\%$ | Legal retry edge on failed checker |
 | `confirm_fix → safety` | Retry | Operator requests additional verification | Legal retry edge on operator revision |
 | `planning → create_tests` | Retry | Flawed plan or missing test coverage | Legal retry edge on plan revision |
 | `diagnose → explore` | Retry | Insufficient discovery evidence | Legal retry edge for further exploration |
@@ -411,6 +411,139 @@ This prevents the model from reverse-engineering the implementation patch and fo
 ## Batch Mode: Unattended Execution Loop
 
 Batch Mode (`agent-cli --mode batch`) handles execution of **already-approved plans** handed off from Interactive Mode. Instead of managing exploratory reasoning inside the loop, it enforces atomic, single-task execution governed by an external execution log.
+
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 660" width="100%" height="auto" role="img" aria-label="Batch Mode End-to-End Execution Loop">
+  <!-- Canvas Background -->
+  <rect width="960" height="660" rx="16" fill="#4551BF"/>
+
+  <!-- Header Block -->
+  <text x="32" y="36" font-family="'DM Sans', system-ui, sans-serif" font-size="14" font-weight="800" fill="#FFFFFF" letter-spacing="1.2">NEHANDA BATCH EXECUTION ENGINE — UNATTENDED TASK LOOP</text>
+  <text x="32" y="52" font-family="'DM Sans', system-ui, sans-serif" font-size="11" font-weight="500" fill="#C7CCF2" letter-spacing="0.5">Batch Mode · 1 Task ID per Turn · External BACKLOG.md State · Proof Artifacts in /tmp</text>
+  <line x1="32" y1="62" x2="928" y2="62" stroke="#C7CCF2" stroke-opacity="0.3" stroke-width="1"/>
+
+  <!-- STEP 1: Handoff In -->
+  <g transform="translate(110, 82)">
+    <rect width="740" height="64" rx="10" fill="#0A0A0A" stroke="#7B86EE" stroke-width="1.5"/>
+    <rect x="0" y="0" width="6" height="64" rx="3" fill="#FFFFFF"/>
+    <rect x="16" y="12" width="76" height="18" rx="4" fill="#FFFFFF"/>
+    <text x="54" y="25" text-anchor="middle" font-family="'DM Sans', system-ui, sans-serif" font-size="9" font-weight="800" fill="#0A0A0A" letter-spacing="0.8">HANDOFF IN</text>
+    <text x="104" y="26" font-family="'DM Sans', system-ui, sans-serif" font-size="13" font-weight="800" fill="#FFFFFF">Approved Plan from Interactive Mode</text>
+    <text x="16" y="46" font-family="'DM Sans', system-ui, sans-serif" font-size="10" font-weight="500" fill="#C7CCF2">Phases 01–05 complete · Dual-cited diagnosis, RED proof, and operator-approved Plan Triad locked</text>
+    <rect x="628" y="12" width="98" height="18" rx="9" fill="#1F1F1F" stroke="#444444" stroke-width="1"/>
+    <text x="677" y="25" text-anchor="middle" font-family="'DM Sans', system-ui, sans-serif" font-size="9" font-weight="700" fill="#C7CCF2">Issue #NNN</text>
+  </g>
+
+  <!-- Connector 1->2 -->
+  <line x1="480" y1="146" x2="480" y2="180" stroke="#8892E0" stroke-width="2" stroke-dasharray="4,3"/>
+  <polygon points="480,180 476,172 484,172" fill="#8892E0"/>
+  <rect x="366" y="152" width="228" height="18" rx="9" fill="#2E378C" stroke="#5C67DE" stroke-width="1"/>
+  <text x="480" y="165" text-anchor="middle" font-family="'DM Sans', system-ui, sans-serif" font-size="9" font-weight="700" fill="#C7CCF2" letter-spacing="0.5">APPROVED PLAN TRIAD + CHECKS</text>
+
+  <!-- STEP 2: Atomize -->
+  <g transform="translate(110, 180)">
+    <rect width="740" height="64" rx="10" fill="#2E378C" stroke="#5C67DE" stroke-width="1.2"/>
+    <rect x="0" y="0" width="6" height="64" rx="3" fill="#5C67DE"/>
+    <rect x="16" y="12" width="64" height="18" rx="4" fill="#5C67DE"/>
+    <text x="48" y="25" text-anchor="middle" font-family="'DM Sans', system-ui, sans-serif" font-size="9" font-weight="800" fill="#FFFFFF" letter-spacing="0.8">STEP 01</text>
+    <text x="92" y="26" font-family="'DM Sans', system-ui, sans-serif" font-size="13" font-weight="800" fill="#FFFFFF">Atomize into BACKLOG.md</text>
+    <text x="16" y="46" font-family="'DM Sans', system-ui, sans-serif" font-size="10" font-weight="500" fill="#C7CCF2">Immutable 1-action Task IDs · Explicit dependencies, ⛔GATE markers, and pass conditions</text>
+    <rect x="614" y="12" width="112" height="18" rx="9" fill="#2A3390" stroke="#5C67DE" stroke-width="1"/>
+    <text x="670" y="25" text-anchor="middle" font-family="'DM Sans', system-ui, sans-serif" font-size="9" font-weight="700" fill="#C7CCF2">All Rows: ☐ todo</text>
+  </g>
+
+  <!-- Connector 2->3 -->
+  <line x1="480" y1="244" x2="480" y2="278" stroke="#8892E0" stroke-width="2" stroke-dasharray="4,3"/>
+  <polygon points="480,278 476,270 484,270" fill="#8892E0"/>
+  <rect x="356" y="250" width="248" height="18" rx="9" fill="#2E378C" stroke="#5C67DE" stroke-width="1"/>
+  <text x="480" y="263" text-anchor="middle" font-family="'DM Sans', system-ui, sans-serif" font-size="9" font-weight="700" fill="#C7CCF2" letter-spacing="0.5">PINNED PROVIDER &amp; MODEL VERSION</text>
+
+  <!-- STEP 3: Pre-Turn Guard -->
+  <g transform="translate(110, 278)">
+    <rect width="740" height="64" rx="10" fill="#2E378C" stroke="#5C67DE" stroke-width="1.2"/>
+    <rect x="0" y="0" width="6" height="64" rx="3" fill="#455BF1"/>
+    <rect x="16" y="12" width="64" height="18" rx="4" fill="#455BF1"/>
+    <text x="48" y="25" text-anchor="middle" font-family="'DM Sans', system-ui, sans-serif" font-size="9" font-weight="800" fill="#FFFFFF" letter-spacing="0.8">STEP 02</text>
+    <text x="92" y="26" font-family="'DM Sans', system-ui, sans-serif" font-size="13" font-weight="800" fill="#FFFFFF">Pre-Turn Guard (Outside Model Loop)</text>
+    <text x="16" y="46" font-family="'DM Sans', system-ui, sans-serif" font-size="10" font-weight="500" fill="#C7CCF2">CLI parses BACKLOG.md · Selects next ☐ todo task · Halts on blocked rows or ⛔GATE markers</text>
+    <rect x="614" y="12" width="112" height="18" rx="9" fill="#2A3390" stroke="#5C67DE" stroke-width="1"/>
+    <text x="670" y="25" text-anchor="middle" font-family="'DM Sans', system-ui, sans-serif" font-size="9" font-weight="700" fill="#C7CCF2">Harness Owned</text>
+  </g>
+
+  <!-- Connector 3->4 -->
+  <line x1="480" y1="342" x2="480" y2="376" stroke="#8892E0" stroke-width="2" stroke-dasharray="4,3"/>
+  <polygon points="480,376 476,368 484,368" fill="#8892E0"/>
+  <rect x="372" y="348" width="216" height="18" rx="9" fill="#2E378C" stroke="#7B86EE" stroke-width="1"/>
+  <text x="480" y="361" text-anchor="middle" font-family="'DM Sans', system-ui, sans-serif" font-size="9" font-weight="700" fill="#FFFFFF" letter-spacing="0.5">1 TASK ID + BRIEF ASSIGNED</text>
+
+  <!-- STEP 4: Execute -->
+  <g transform="translate(110, 376)">
+    <rect width="740" height="64" rx="10" fill="#2E378C" stroke="#7B86EE" stroke-width="1.2"/>
+    <rect x="0" y="0" width="6" height="64" rx="3" fill="#7B86EE"/>
+    <rect x="16" y="12" width="64" height="18" rx="4" fill="#7B86EE"/>
+    <text x="48" y="25" text-anchor="middle" font-family="'DM Sans', system-ui, sans-serif" font-size="9" font-weight="800" fill="#FFFFFF" letter-spacing="0.8">STEP 03</text>
+    <text x="92" y="26" font-family="'DM Sans', system-ui, sans-serif" font-size="13" font-weight="800" fill="#FFFFFF">Execute (1 Task ID / Turn)</text>
+    <text x="16" y="46" font-family="'DM Sans', system-ui, sans-serif" font-size="10" font-weight="500" fill="#C7CCF2">Never bundles next task or mixes fix with verify · Writes raw proof to /tmp/&lt;campaign&gt;/&lt;ID&gt;-*</text>
+    <rect x="606" y="12" width="120" height="18" rx="9" fill="#2A3390" stroke="#7B86EE" stroke-width="1"/>
+    <text x="666" y="25" text-anchor="middle" font-family="'DM Sans', system-ui, sans-serif" font-size="9" font-weight="700" fill="#FFFFFF">Zero Repo Clutter</text>
+  </g>
+
+  <!-- Connector 4->5 -->
+  <line x1="480" y1="440" x2="480" y2="474" stroke="#8892E0" stroke-width="2" stroke-dasharray="4,3"/>
+  <polygon points="480,474 476,466 484,466" fill="#8892E0"/>
+  <rect x="356" y="446" width="248" height="18" rx="9" fill="#2E378C" stroke="#7B86EE" stroke-width="1"/>
+  <text x="480" y="459" text-anchor="middle" font-family="'DM Sans', system-ui, sans-serif" font-size="9" font-weight="700" fill="#FFFFFF" letter-spacing="0.5">RAW ARTIFACT + LOG TRANSITION</text>
+
+  <!-- STEP 5: Post-Turn Verifier -->
+  <g transform="translate(110, 474)">
+    <rect width="740" height="64" rx="10" fill="#2E378C" stroke="#5C67DE" stroke-width="1.2"/>
+    <rect x="0" y="0" width="6" height="64" rx="3" fill="#5C67DE"/>
+    <rect x="16" y="12" width="64" height="18" rx="4" fill="#5C67DE"/>
+    <text x="48" y="25" text-anchor="middle" font-family="'DM Sans', system-ui, sans-serif" font-size="9" font-weight="800" fill="#FFFFFF" letter-spacing="0.8">STEP 04</text>
+    <text x="92" y="26" font-family="'DM Sans', system-ui, sans-serif" font-size="13" font-weight="800" fill="#FFFFFF">Post-Turn Deterministic Verifier</text>
+    <text x="16" y="46" font-family="'DM Sans', system-ui, sans-serif" font-size="10" font-weight="500" fill="#C7CCF2">Asserts exactly 1 row changed · Proof artifact exists · Pass condition &amp; negative control hold</text>
+    <rect x="614" y="12" width="112" height="18" rx="9" fill="#2A3390" stroke="#5C67DE" stroke-width="1"/>
+    <text x="670" y="25" text-anchor="middle" font-family="'DM Sans', system-ui, sans-serif" font-size="9" font-weight="700" fill="#C7CCF2">Deterministic Check</text>
+  </g>
+
+  <!-- Split Connectors 5 -> Outcomes -->
+  <line x1="295" y1="538" x2="295" y2="564" stroke="#8892E0" stroke-width="2" stroke-dasharray="4,3"/>
+  <polygon points="295,564 291,556 299,556" fill="#8892E0"/>
+  <line x1="665" y1="538" x2="665" y2="564" stroke="#C85A5A" stroke-width="2" stroke-dasharray="4,3"/>
+  <polygon points="665,564 661,556 669,556" fill="#C85A5A"/>
+
+  <!-- OUTCOME A: DONE -->
+  <g transform="translate(110, 564)">
+    <rect width="356" height="58" rx="10" fill="#2E378C" stroke="#7B86EE" stroke-width="1.2"/>
+    <rect x="0" y="0" width="6" height="58" rx="3" fill="#7B86EE"/>
+    <text x="20" y="25" font-family="'DM Sans', system-ui, sans-serif" font-size="12" font-weight="800" fill="#FFFFFF">☑ DONE — Record &amp; Advance</text>
+    <text x="20" y="43" font-family="'DM Sans', system-ui, sans-serif" font-size="9.5" font-weight="500" fill="#C7CCF2">Logs artifact path · Loops until no ☐ todo rows remain</text>
+  </g>
+
+  <!-- OUTCOME B: BLOCKED -->
+  <g transform="translate(494, 564)">
+    <rect width="356" height="58" rx="10" fill="#2E378C" stroke="#C85A5A" stroke-width="1.2"/>
+    <rect x="0" y="0" width="6" height="58" rx="3" fill="#C85A5A"/>
+    <text x="20" y="25" font-family="'DM Sans', system-ui, sans-serif" font-size="12" font-weight="800" fill="#FFFFFF">✖ BLOCKED — Halt &amp; Escalate</text>
+    <text x="20" y="43" font-family="'DM Sans', system-ui, sans-serif" font-size="9.5" font-weight="500" fill="#C7CCF2">Saves verbatim error · Appends *-fix to Interactive Mode</text>
+  </g>
+
+  <!-- Left Loop Back: DONE -> Pre-Turn Guard -->
+  <path d="M 110 593 L 52 593 L 52 310 L 110 310" stroke="#8892E0" stroke-width="2" stroke-dasharray="4,3" fill="none"/>
+  <polygon points="110,310 102,306 102,314" fill="#8892E0"/>
+  <rect x="18" y="434" width="68" height="34" rx="8" fill="#2E378C" stroke="#7B86EE" stroke-width="1"/>
+  <text x="52" y="449" text-anchor="middle" font-family="'DM Sans', system-ui, sans-serif" font-size="8.5" font-weight="800" fill="#FFFFFF">NEXT</text>
+  <text x="52" y="461" text-anchor="middle" font-family="'DM Sans', system-ui, sans-serif" font-size="8" font-weight="700" fill="#C7CCF2">☐ TODO</text>
+
+  <!-- Right Escalate Back: BLOCKED -> Handoff In (Interactive Mode) -->
+  <path d="M 850 593 L 908 593 L 908 114 L 850 114" stroke="#C85A5A" stroke-width="2" stroke-dasharray="4,3" fill="none"/>
+  <polygon points="850,114 858,110 858,118" fill="#C85A5A"/>
+  <rect x="870" y="336" width="76" height="34" rx="8" fill="#2E378C" stroke="#C85A5A" stroke-width="1"/>
+  <text x="908" y="351" text-anchor="middle" font-family="'DM Sans', system-ui, sans-serif" font-size="8" font-weight="800" fill="#C85A5A">ESCALATE</text>
+  <text x="908" y="363" text-anchor="middle" font-family="'DM Sans', system-ui, sans-serif" font-size="8" font-weight="700" fill="#C7CCF2">*-FIX TASK</text>
+
+  <!-- Footer Contract Note -->
+  <text x="480" y="644" text-anchor="middle" font-family="'DM Sans', system-ui, sans-serif" font-size="11" font-weight="500" fill="#C7CCF2" opacity="0.8">agent-cli --mode batch · BACKLOG.md External State · /tmp/&lt;campaign&gt;/&lt;ID&gt;-* Proof Artifacts</text>
+</svg>
 
 ### Loop Lifecycle
 
