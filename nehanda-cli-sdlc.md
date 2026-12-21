@@ -10,7 +10,7 @@ nav_order: 4
 Nehanda CLI supports two deterministic execution workflows:
 
 1. **Interactive Mode** — A paired, 11-phase governed state machine (`lib/workflow.mjs`, `lib/orchestrate.mjs`) for exploration, diagnosis, human-gated planning, TDD, and commit sign-off.
-2. **Batch Mode** — An unattended, deterministic loop (`agent-cli --mode batch`) that consumes an **already-approved plan** from Interactive Mode, atomizes it into single-action Task IDs, and executes one task per turn with saved proof artifacts.
+2. **Batch Mode** — An unattended, deterministic loop (`nehanda --mode batch`) that consumes an **already-approved plan** from Interactive Mode, atomizes it into single-action Task IDs, and executes one task per turn with saved proof artifacts.
 
 LLM prose, model claims, or arbitrary terminal commands cannot authorize phase transitions, skip gates, or mark batch tasks complete. If required execution evidence is missing or invalid, the harness rejects the transition and enforces the legal retry or escalation path.
 
@@ -410,7 +410,7 @@ This prevents the model from reverse-engineering the implementation patch and fo
 
 ## Batch Mode: Unattended Execution Loop
 
-Batch Mode (`agent-cli --mode batch`) handles execution of **already-approved plans** handed off from Interactive Mode. Instead of managing exploratory reasoning inside the loop, it enforces atomic, single-task execution governed by an external execution log.
+Batch Mode (`nehanda --mode batch`) handles execution of **already-approved plans** handed off from Interactive Mode. Instead of managing exploratory reasoning inside the loop, it enforces atomic, single-task execution governed by an external execution log.
 
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 660" width="100%" height="auto" role="img" aria-label="Batch Mode End-to-End Execution Loop">
   <!-- Canvas Background -->
@@ -542,7 +542,7 @@ Batch Mode (`agent-cli --mode batch`) handles execution of **already-approved pl
   <text x="908" y="363" text-anchor="middle" font-family="'DM Sans', system-ui, sans-serif" font-size="8" font-weight="700" fill="#C7CCF2">*-FIX TASK</text>
 
   <!-- Footer Contract Note -->
-  <text x="480" y="644" text-anchor="middle" font-family="'DM Sans', system-ui, sans-serif" font-size="11" font-weight="500" fill="#C7CCF2" opacity="0.8">agent-cli --mode batch · BACKLOG.md External State · /tmp/&lt;campaign&gt;/&lt;ID&gt;-* Proof Artifacts</text>
+  <text x="480" y="644" text-anchor="middle" font-family="'DM Sans', system-ui, sans-serif" font-size="11" font-weight="500" fill="#C7CCF2" opacity="0.8">nehanda --mode batch · BACKLOG.md External State · /tmp/&lt;campaign&gt;/&lt;ID&gt;-* Proof Artifacts</text>
 </svg>
 
 ### Loop Lifecycle
