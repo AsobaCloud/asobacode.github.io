@@ -7,13 +7,30 @@ nav_order: 4
 
 # SDLC Workflow
 
-Nehanda CLI enforces a deterministic, 11-phase software development lifecycle through a governed state machine (`lib/workflow.mjs`, `lib/orchestrate.mjs`). LLM prose, model claims, or arbitrary terminal commands cannot authorize phase transitions or bypass human approval gates.
+Nehanda CLI supports two deterministic execution workflows:
 
-Every phase specifies an explicit tool mask, evidence requirement, and human approval boundary. If the required execution evidence is missing or invalid, the engine rejects the transition and enforces the legal retry path.
+1. **Interactive Mode** — A paired, 11-phase governed state machine (`lib/workflow.mjs`, `lib/orchestrate.mjs`) for exploration, diagnosis, human-gated planning, TDD, and commit sign-off.
+2. **Batch Mode** — An unattended, deterministic loop (`agent-cli --mode batch`) that consumes an **already-approved plan** from Interactive Mode, atomizes it into single-action Task IDs, and executes one task per turn with saved proof artifacts.
+
+LLM prose, model claims, or arbitrary terminal commands cannot authorize phase transitions, skip gates, or mark batch tasks complete. If required execution evidence is missing or invalid, the harness rejects the transition and enforces the legal retry or escalation path.
 
 ---
 
-## State Machine Architecture
+## Interactive vs. Batch: When to Use Which
+
+| Dimension | Interactive | Batch |
+|:---|:---|:---|
+| **Primary Use Case** | Ambiguous bugs, architecture discovery, root-cause diagnosis, high-risk refactors, and initial planning | Well-scoped, approved plans broken into repeatable atomic tasks (migrations, test backfills, multi-file rollouts) |
+| **Human Involvement** | Paired in-the-loop at `planning` (`[y/N]`) and `confirm_fix` gates | Upfront backlog sign-off only; unattended between `⛔GATE` markers |
+| **State Owner** | 11-phase runtime state machine (`lib/workflow.mjs`) | External Execution Log (`BACKLOG.md`) parsed outside the model loop |
+| **Unit of Work** | One issue / PR lifecycle from `idle` to `done` | **1 Task ID per turn** — never bundles the next task or mixes fix with verify |
+| **Provider Policy** | Flexible mid-session switching via `/model` | **Pinned provider & model version** per batch run |
+| **Failure Handling** | Legal retry edges inside the state machine (`verify → implement`, `safety → verify`) | Halts immediately on `✖ BLOCKED`, saves verbatim error to `/tmp`, appends a `*-fix` task ID, and routes back to Interactive Mode |
+| **Artifact Output** | `.issues/`, `test_executions` (SQLite schema v4), git commit with `#id` | Raw proof artifacts written to `/tmp/<campaign>/<ID>-*` (zero repo clutter) |
+
+---
+
+## Interactive Mode: 11-Phase State Machine
 
 The runtime state machine operates across 11 canonical states, forming a closed, evidence-gated lifecycle:
 
@@ -247,7 +264,7 @@ The runtime state machine operates across 11 canonical states, forming a closed,
 
 ---
 
-## The 11 Canonical Phases
+## The 11 Canonical Phases (Interactive Mode)
 
 ### 0. `idle`
 The resting state and post-completion reset state.
@@ -283,7 +300,7 @@ Independent behavioral test authoring and failure verification.
 * **Tool Constraints:** Mutation is restricted strictly to test directories (`tests/**`, `test/**`). Production source code modifications are blocked.
 * **Execution Provenance (RED Gate):**
   * The test runner must be executed via `Bash`.
-  * The failure must be a genuine **assertion failure** (exit code $\ne 0$ from a recognized test runner like `node`, `pytest`, `bash`).
+  * The failure must be a genuine **assertion failure** (exit code ≠ 0 from a recognized test runner like `node`, `pytest`, `bash`).
   * Syntax errors, module import failures, runner crashes, timeouts, or simulated failures are rejected by the gate.
   * The execution details (command, failure digest, input hashes, timing) are recorded in `test_executions` (schema v4).
 
@@ -320,7 +337,7 @@ Static analysis, safety checkers, and branch coverage validation.
      * `node lib/scripts/js-safety-checker.cjs .` (JS/TS syntax and static integrity)
      * `bash lib/scripts/shell-safety-checker.sh .` (Shell script quoting, safety, and POSIX compliance)
      * `python3 lib/scripts/python-safety-checker.py .` (Python AST, type safety, and security checks)
-  2. **Production Branch Coverage:** Changed production files must demonstrate measured branch coverage $\ge 70\%$. A zero exit code without qualifying branch coverage is rejected.
+  2. **Production Branch Coverage:** Changed production files must demonstrate measured branch coverage ≥ 70%. A zero exit code without qualifying branch coverage is rejected.
 
 ### 9. `confirm_fix`
 Final human review and operator sign-off.
@@ -334,36 +351,36 @@ Task completion, commit authorization, and reset.
 
 ---
 
-## State Transition & Gating Matrix
+## State Transition & Gating Matrix (Interactive Mode)
 
 Transitions are strictly validated by `canTransition()` and `MANDATE_REJECT_REASONS` (`lib/workflow.mjs`):
 
 | Transition | Direction | Required Gate Evidence | Rejection Mandate |
 |:---|:---:|:---|:---|
-| `idle → explore` | Forward | Project context & user task submission | `AGENTS 1: Missing project context for exploration` |
-| `explore → diagnose` | Forward | Completed exploration or 20-req budget ceiling | `AGENTS 1–2: Exploration incomplete or unbounded` |
-| `diagnose → create_issue` | Forward | Documented root cause & expected behavior | `AGENTS 2–3: Diagnosis evidence missing` |
-| `create_issue → create_tests` | Forward | Registered issue artifact under `.issues/` or GitHub #id | `AGENTS 3–4: Issue record required before tests` |
-| `create_tests → planning` | Forward | Executed behavioral RED runner failure recorded in DB | `AGENTS 4–5: RED test evidence required before plan` |
-| `planning → implement` | Forward | Approved Plan Triad + Prior RED + Human `[y/N]` gate | `AGENTS 5–7: Approved Plan Triad + prior RED required` |
-| `implement → verify` | Forward | Implementation code applied to disk | `AGENTS 7: Implementation not accepted / missing code` |
-| `verify → safety` | Forward | Original unchanged regression passes GREEN | `AGENTS 8: GREEN verification evidence required` |
-| `safety → confirm_fix` | Forward | 3 safety checkers exit 0 + Branch coverage $\ge 70\%$ | `AGENTS 8–9: All 3 safety checkers + ≥70% coverage` |
-| `confirm_fix → done` | Forward | Affirmative operator confirmation | `AGENTS 9–10: Operator did not confirm fix` |
-| `done → idle` | Forward | Session reset acknowledgment | `AGENTS 10: Session reset unacknowledged` |
+| `idle → explore` | Forward | Project context & user task submission | Missing project context for exploration |
+| `explore → diagnose` | Forward | Completed exploration or 20-req budget ceiling | Exploration incomplete or unbounded |
+| `diagnose → create_issue` | Forward | Documented root cause & expected behavior | Diagnosis evidence missing |
+| `create_issue → create_tests` | Forward | Registered issue artifact under `.issues/` or GitHub #id | Issue record required before tests |
+| `create_tests → planning` | Forward | Executed behavioral RED runner failure recorded in DB | RED test evidence required before plan |
+| `planning → implement` | Forward | Approved Plan Triad + Prior RED + Human `[y/N]` gate | Approved Plan Triad + prior RED required |
+| `implement → verify` | Forward | Implementation code applied to disk | Implementation not accepted / missing code |
+| `verify → safety` | Forward | Original unchanged regression passes GREEN | GREEN verification evidence required |
+| `safety → confirm_fix` | Forward | 3 safety checkers exit 0 + Branch coverage ≥ 70% | All 3 safety checkers + ≥70% coverage |
+| `confirm_fix → done` | Forward | Affirmative operator confirmation | Operator did not confirm fix |
+| `done → idle` | Forward | Session reset acknowledgment | Session reset unacknowledged |
 | `verify → implement` | Retry | Failing regression (GREEN failure) | Legal retry edge on broken fix |
-| `safety → verify` | Retry | Checker failure or coverage $< 70\%$ | Legal retry edge on failed checker |
+| `safety → verify` | Retry | Checker failure or coverage < 70% | Legal retry edge on failed checker |
 | `confirm_fix → safety` | Retry | Operator requests additional verification | Legal retry edge on operator revision |
 | `planning → create_tests` | Retry | Flawed plan or missing test coverage | Legal retry edge on plan revision |
 | `diagnose → explore` | Retry | Insufficient discovery evidence | Legal retry edge for further exploration |
 
 ---
 
-## Tool Availability by Phase
+## Tool Availability by Phase (Interactive Mode)
 
 Tools are strictly masked at the orchestrator boundary (`filterToolsByPhase` in `lib/orchestrate.mjs`) and the execution boundary (`lib/tools.mjs`). A model attempt to call an unauthorized tool is intercepted and returned as an error result:
 
-```
+```text
 Tool Write is not available in explore phase. Use Read, Glob, or Grep to gather evidence and let the SDLC harness own phase transitions.
 ```
 
@@ -385,10 +402,26 @@ Tool Write is not available in explore phase. Use Read, Glob, or Grep to gather 
 
 ## Epistemic Filter
 
-During test creation and verification, an epistemic filter (`applyEpistemicFilter` in `lib/transcript.mjs`) redacts implementation details (such as `SEARCH/REPLACE` blocks and diff payloads) from the context provided to the model:
+During test creation and verification, `applyEpistemicFilter` (`lib/transcript.mjs`) strips implementation details (such as `SEARCH/REPLACE` blocks and diff payloads) from the transcript before it is sent to the model. In their place, the model receives the literal string `[implementation details redacted for epistemic isolation]`.
 
-```
-[implementation details redacted for epistemic isolation]
-```
+This prevents the model from reverse-engineering the implementation patch and forces test assertions to evaluate genuine behavioral requirements.
 
-This prevents the model from generating tests that merely mirror implementation quirks, ensuring test assertions evaluate genuine behavioral requirements rather than reverse-engineering the code.
+---
+
+## Batch Mode: Unattended Execution Loop
+
+Batch Mode (`agent-cli --mode batch`) handles execution of **already-approved plans** handed off from Interactive Mode. Instead of managing exploratory reasoning inside the loop, it enforces atomic, single-task execution governed by an external execution log.
+
+### Loop Lifecycle
+
+1. **Handoff In (from Interactive Mode)** — Interactive Mode completes exploration, dual-cited diagnosis, RED test proof, and Phase 05 plan approval. Decisions are locked.
+2. **Atomize (`BACKLOG.md`)** — The approved plan is decomposed into immutable, 1-action Task IDs with explicit dependencies, `⛔GATE` markers, and pass conditions. The Execution Log starts with every task marked `☐ todo`.
+3. **Pre-Turn Guard (Outside Model Loop)** — The CLI wrapper parses `BACKLOG.md` outside the model, selects the next `☐ todo` task, pins the provider and model version, and halts immediately if a task is blocked or hits a `⛔GATE` marker.
+4. **Execute (1 Task ID / Turn)** — The model executes only the assigned Task ID. It never bundles the next task or mixes implementation with verification. Raw proof artifacts are written to `/tmp/<campaign>/<ID>-*` to avoid repository clutter.
+5. **Post-Turn Deterministic Verifier** — Outside the model loop, the verifier asserts:
+   * Exactly **1 row** in `BACKLOG.md` changed state.
+   * The declared proof artifact exists at the expected path.
+   * The pass condition and negative control hold.
+6. **Outcome & Exit**
+   * **`☑ DONE`** — Records the artifact path and loops to the next `☐ todo` task. When no `☐ todo` items remain, the sprint closes and summarizes results.
+   * **`✖ BLOCKED`** — Halts execution immediately, saves the verbatim error, appends a `*-fix` Task ID, and routes back to **Interactive Mode** to resolve the defect under full paired governance before re-entering the batch loop.
