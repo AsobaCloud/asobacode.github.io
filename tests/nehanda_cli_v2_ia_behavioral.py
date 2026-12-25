@@ -65,8 +65,9 @@ def test_layout_dynamic_nav_and_search_shortcut():
 def test_overview_v2():
     overview = read("nehanda-cli.md")
     assert "2.0.0" in overview, "nehanda-cli.md must state version 2.0.0"
-    assert "ona-v2-session.db" in overview, "nehanda-cli.md must reference ona-v2-session.db"
-    assert "Schema v5" in overview or "schema v5" in overview, "nehanda-cli.md must reference Schema v5"
+    assert "section-cards" in overview, "nehanda-cli.md must use section-cards for documentation signposting"
+    assert "npm install -g @asobacloud/nehanda" in overview, "nehanda-cli.md must show npm install"
+    assert ".mjs" not in overview, "nehanda-cli.md landing page should not expose internal .mjs module paths"
 
 
 def test_getting_started_v2():

@@ -18,44 +18,52 @@ layout: default
 </div>
 
 <div class="quick-start-section">
+  <p class="quick-start-subtext" style="margin-top: 0; margin-bottom: 20px;">
+    An agentic terminal assistant for energy systems research and governed software engineering—with built-in verification, OS sandboxing, and a local SQLite audit trail you own.
+  </p>
   <a href="{{ site.baseurl }}/nehanda-cli-getting-started" class="quick-start-button">
     Get Started →
   </a>
-  <p class="quick-start-subtext">
-    An agentic terminal TUI and governed SDLC harness (<code>@asobacloud/nehanda</code> v2.0.0) for energy systems research and software development. Powered by a dual-process System-1/System-2 architecture, an 11-phase deterministic SDLC workflow, OS-primitives sandbox confinement, ODSE multi-OEM telemetry normalization, and a local SQLite audit trail (<code>~/.config/nehanda/ona-v2-session.db</code>, Schema v5).
-  </p>
 </div>
+
+```bash
+npm install -g @asobacloud/nehanda && nehanda
+```
 
 ## Explore the Documentation
 
-| Quadrant | Focus | Start Here |
-|---|---|---|
-| **Tutorials** | Install, provision Laya, and run your first task | [Getting Started](/nehanda-cli-getting-started) |
-| **Core Concepts** | System-1/System-2 cognition, Jev-Mem, v2 architecture, 11-phase SDLC | [Core Concepts](/nehanda-cli-core-concepts) · [Architecture](/nehanda-cli-architecture) · [SDLC Workflow](/nehanda-cli-sdlc) |
-| **Guides & Workflows** | Interactive recovery, pipe mode, providers & `kev-0.8b`, MCP/ODSE, hooks | [Interactive TUI & Recovery](/nehanda-cli-repl) · [Providers & System-1](/nehanda-cli-providers) · [MCP & ODSE](/nehanda-cli-mcp) |
-| **Operations & Runbooks** | Laya daemon health checks, SQLite diagnostics, L0–L5 model evaluation | [Diagnostics & Runbooks](/nehanda-cli-diagnostics) · [Model Evaluation](/nehanda-cli-evaluation) |
-| **Reference** | Built-in tools, permissions & sandbox, env vars, Schema v5 & `v2_*` events | [Built-in Tools](/nehanda-cli-tools) · [Permissions & Sandbox](/nehanda-cli-permissions) · [Configuration](/nehanda-cli-configuration) · [Database & Events](/nehanda-cli-database) |
+<div class="section-cards">
+  <div class="section-card">
+    <h3>🚀 Getting Started</h3>
+    <p>Install Nehanda CLI, connect your inference provider or local model, and run your first governed session.</p>
+    <a href="{{ site.baseurl }}/nehanda-cli-getting-started" class="section-link">Quickstart →</a>
+  </div>
 
-## Key Capabilities in v2
+  <div class="section-card">
+    <h3>🧠 Core Concepts</h3>
+    <p>Understand System-1/System-2 cognition, Jev-Mem memory graphs, and the 11-phase SDLC state machine.</p>
+    <a href="{{ site.baseurl }}/nehanda-cli-core-concepts" class="section-link">Read Concepts →</a>
+  </div>
 
-- **One Model, One Tool Loop (`v2/lib/loop.mjs`):** Native OpenAI-compatible tool calling (`v2/lib/providers/openai.mjs`) with deterministic stagnation recovery, cancellation checks (`Esc`), and checkpointed state.
-- **Dual-Process System-1 Control Plane:** Routes typed decisions (`noul`, `choice`) through the shared [Laya](https://huggingface.co/convaiinnovations/laya) Unix-socket daemon or [Nehanda Decision v1](https://huggingface.co/asoba/nehanda-decision-v1) (`asoba/nehanda-decision-v1`, configured as `kev-0.8b` in `lib/system1.mjs`), keeping session history and Jev-Mem strictly separated.
-- **Deterministic 11-Phase SDLC (`v2/lib/workflow/machine.mjs`):** Enforces `idle → explore → diagnose → create_issue → create_tests → planning → implement → verify → safety → confirm_fix → done` with dual-gate sufficiency/grounding checks, JUnit/LCOV evidence binding, and ≥ 70% changed-production branch coverage.
-- **Permission & Sandbox Boundary:** Phase-scoped tool admission (`v2/lib/execution/permissions.mjs`), symlink-canonical path containment (`resolveWithinWorkspace`), and OS-primitives sandboxing (macOS Seatbelt / Linux `bwrap`).
-- **ODSE Energy Normalization:** `lib/energy-middleware.mjs` normalizes MCP telemetry across 20+ solar/BESS/wind OEMs to [ODS-E](https://opendataschema.energy).
-- **Local SQLite Audit Trail (Schema v5):** Every turn, tool call, `v2_*` event, `test_executions` record, `safety_evidence` run, and Jev-Mem graph node/edge lives in `~/.config/nehanda/ona-v2-session.db`.
+  <div class="section-card">
+    <h3>🛠️ Guides & Workflows</h3>
+    <p>Interactive TUI recovery, headless pipe mode, provider &amp; Decision v1 setup, MCP/ODSE telemetry, and hooks.</p>
+    <a href="{{ site.baseurl }}/nehanda-cli-repl" class="section-link">Browse Guides →</a>
+  </div>
 
-## Quick Start
+  <div class="section-card">
+    <h3>📖 Operations & Reference</h3>
+    <p>Diagnostics, L0–L5 model evaluation, built-in tools, sandbox permissions, configuration, and SQLite schema.</p>
+    <a href="{{ site.baseurl }}/nehanda-cli-diagnostics" class="section-link">View Reference →</a>
+  </div>
+</div>
 
-```bash
-# Global install via npm (Node >= 22)
-npm install -g @asobacloud/nehanda
+## What It Does
 
-# Launch v2 interactive TUI
-nehanda
-```
-
-See [Getting Started](/nehanda-cli-getting-started) for Laya provisioning, `NEHANDA_BASE_URL` / `/model` setup, and your first task.
+- **Governed Engineering:** Explores your codebase read-only, requires failing tests before production edits, pauses for plan approval, and verifies branch coverage before committing.
+- **OS-Level Sandboxing:** Runs untrusted shell commands inside disposable macOS Seatbelt or Linux Bubblewrap environments with default-deny network egress.
+- **Energy-Native (ODS-E):** Normalizes multi-OEM solar, wind, and BESS telemetry from MCP servers into clean terminal tables.
+- **Local Ownership:** Stores every conversation turn, memory graph, and test verdict locally in SQLite with no cloud persistence dependency.
 
 ## License
 
