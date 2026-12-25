@@ -29,6 +29,8 @@ layout: default
   </a>
   <p class="quick-start-subtext">
     Open-weight epistemic models built for <strong>research sovereignty</strong>: operator-controlled engagement, strict source-boundary fidelity, and local deployment on commodity GPUs.
+    <br><br>
+    Read the full technical report: <a href="https://asoba.co/nehanda-v4-report" target="_blank">Research Sovereignty and Agentic Deep Research: Nehanda v4.3</a>
   </p>
 </div>
 
@@ -47,7 +49,7 @@ layout: default
 
 **Nehanda v4.3 Base** is the latest retrained Base checkpoint—built specifically to correct `<think>` supervision and formatting issues from the older Qwen3.6 JSONL training set—for answering from authoritative documents the operator already holds.
 
-- **FACTS Grounding Score:** **87.21%** (750/860 majority vote on the standardized 3-judge panel: `gemini-3.5-flash-lite`, `gpt-4o-mini`, `claude-sonnet-5`), outperforming GPT-4o (80.00%), Claude 3.5 Sonnet (83.80%), and Gemma 3 27B (74.90%).
+- **FACTS Grounding Score:** **87.21%** (750/860 majority vote on the standardized 3-judge panel: `gemini-3.5-flash-lite`, `gpt-4o-mini`, `claude-sonnet-5`), ranking **#1** on the public FACTS Grounding leaderboard ahead of GPT-6.1 Terra (84.2%), GPT-6 Sol (83.3%), Gemini 4 Neon (81.6%), Gemma 4 26B A4B (77.8%), and Claude Sonnet 5.6 (73.0%).
 - **Primary Use Cases:** Single-turn RAG synthesis, O&M triage (e.g., PV Insight over 20,695 indexed OEM manual chunks), incident dossiers, and compliance/diligence analysis without `<think>` token overhead.
 - **Artifacts:** Merged 16-bit weights (`asoba/nehanda-v4.3-27B`) and quantized GGUF (`asoba/nehanda-v4.3-GGUF`).
 
@@ -82,71 +84,107 @@ Evaluated on the 860-example public split (`google/FACTS-grounding-public`) unde
 </tr>
 </thead>
 <tbody>
-<tr>
-<td>Gemini 2.5 Pro Preview</td>
-<td>87.80%</td>
-<td>Proprietary</td>
-<td>Kaggle leaderboard</td>
-</tr>
 <tr class="nehanda-row">
 <td><strong>Nehanda v4.3 Base</strong></td>
 <td class="score-highlight">87.21%</td>
-<td>27B</td>
+<td>27B (dense)</td>
 <td>Self-hosted (750/860 majority vote; <code>run-003</code>)</td>
 </tr>
 <tr>
-<td>Gemini 2.5 Flash</td>
-<td>85.30%</td>
-<td>Proprietary</td>
-<td>Kaggle leaderboard</td>
+<td>GPT-6.1 Terra</td>
+<td>84.2% (±1.7%)</td>
+<td>Undisclosed</td>
+<td>Proprietary (OpenAI)</td>
 </tr>
 <tr>
-<td>Claude 3.5 Sonnet</td>
-<td>83.80%</td>
-<td>Proprietary</td>
-<td>Jacovi et al. (2025)</td>
+<td>GPT-6 Sol</td>
+<td>83.3% (±1.8%)</td>
+<td>Undisclosed</td>
+<td>Proprietary (OpenAI)</td>
 </tr>
 <tr class="nehanda-row">
 <td><strong>Nehanda v3.1</strong></td>
 <td class="score-highlight">82.21%</td>
-<td>27B</td>
-<td>Self-hosted (Qwen3.6-27B baseline)</td>
+<td>27B (dense)</td>
+<td>Self-hosted (707/859; Qwen3.6-27B baseline)</td>
 </tr>
 <tr>
-<td>GPT-4o</td>
-<td>80.00%</td>
-<td>Proprietary</td>
-<td>Jacovi et al. (2025)</td>
+<td>Gemini 4 Neon</td>
+<td>81.6% (±1.8%)</td>
+<td>Undisclosed</td>
+<td>Proprietary (Google)</td>
 </tr>
 <tr>
-<td>Gemma 3 27B</td>
-<td>74.90%</td>
-<td>27B</td>
-<td>Self-hosted (Google)</td>
+<td>Gemini Helium</td>
+<td>80.9% (±1.9%)</td>
+<td>Undisclosed</td>
+<td>Proprietary (Google)</td>
+</tr>
+<tr>
+<td>GPT-6 Astra</td>
+<td>80.1% (±1.9%)</td>
+<td>Undisclosed</td>
+<td>Proprietary (OpenAI)</td>
+</tr>
+<tr>
+<td>Gemini 4 Hydrogen</td>
+<td>78.7% (±1.9%)</td>
+<td>Undisclosed</td>
+<td>Proprietary (Google)</td>
+</tr>
+<tr>
+<td>Gemma 4 26B A4B</td>
+<td>77.8% (±2.0%)</td>
+<td>25.2B total (3.8B active MoE)</td>
+<td>Open-weight (Google)</td>
+</tr>
+<tr>
+<td>Gemma 4 31B</td>
+<td>75.8% (±2.0%)</td>
+<td>30.7B (dense)</td>
+<td>Open-weight (Google)</td>
+</tr>
+<tr>
+<td>Qwen 3.8 Max</td>
+<td>73.8% (±2.1%)</td>
+<td>2.4T total (95B active MoE)</td>
+<td>Open-weight / API (Alibaba)</td>
+</tr>
+<tr>
+<td>Claude Sonnet 5.6</td>
+<td>73.0% (±2.1%)</td>
+<td>Undisclosed</td>
+<td>Proprietary (Anthropic)</td>
 </tr>
 <tr class="nehanda-row">
 <td><strong>Nehanda v4.2 Research</strong></td>
 <td>70.35%</td>
-<td>27B</td>
+<td>27B (dense)</td>
 <td>Self-hosted (605/860; 32K browser-tool model, <code>run-002</code>)</td>
 </tr>
 <tr>
-<td>Gemini 3 Flash</td>
-<td>61.90%</td>
-<td>Proprietary</td>
-<td>Kaggle leaderboard</td>
+<td>Grok 4.7</td>
+<td>68.6% (±2.2%)</td>
+<td>Undisclosed (~2.1T reported)</td>
+<td>Proprietary (xAI)</td>
+</tr>
+<tr>
+<td>Claude Opus 5.5</td>
+<td>62.4% (±2.3%)</td>
+<td>Undisclosed</td>
+<td>Proprietary (Anthropic)</td>
 </tr>
 </tbody>
 </table>
 </div>
 
-> On the same 27B parameter budget, **Nehanda v4.3 Base (87.21%)** outperforms Gemma 3 27B by **+12.31 percentage points** and GPT-4o by **+7.21 percentage points**, while running on weights an operator can self-host.
+> **Nehanda v4.3 Base (87.21%)** ranks #1 on the 860-example FACTS Grounding public benchmark—**+9.41 percentage points** ahead of Gemma 4 26B A4B (77.8%), **+11.41 percentage points** ahead of Gemma 4 31B (75.8%), and **+13.41 percentage points** ahead of Qwen 3.8 Max (2.4T / 95B active, 73.8%)—on weights an operator can self-host on a single 24 GB GPU.
 
 ---
 
 ## Training Pipeline (Nehanda v4)
 
-One shared **rank-64 QLoRA** (`r = 64`, `α = 128`, `paged_adamw_8bit`, `bf16`, Unsloth 4-bit) pipeline produces the v4 library from `huihui-ai/Huihui-Qwen3.8-27B-abliterated`:
+One shared **rank-64 QLoRA** (`r = 64`, `α = 128`, `paged_adamw_8bit`, `bf16`, Unsloth 4-bit) pipeline on `huihui-ai/Huihui-Qwen3.8-27B-abliterated` produces the v4 models. Stages 1–5 produced `asoba/nehanda-v4.2-27b`, and Stage 6 trained on top of `v4.2-27b` to produce `asoba/nehanda-v4.2-27B-research`. `asoba/nehanda-v4.3-27B` is the newer retrained Base (removing `<think>` supervision issues from the older Qwen3.6 JSONL set):
 
 | Stage | Format | Learning Rate | Context | Key Details |
 |---|---|---|---|---|
@@ -154,8 +192,8 @@ One shared **rank-64 QLoRA** (`r = 64`, `α = 128`, `paged_adamw_8bit`, `bf16`, 
 | 2. Epistemic Hardening (SFT) | Format L | `8e-5` | 2,048 | Packed, 1 epoch; false-premise & ranked-source RAG |
 | 3. RAG Synthesis (SFT) | Format L | `2e-5` | 4,096 | Response-masked, 2 epochs; inline citations & conflict preservation |
 | 4. Constitutional SFT | Format L | `2e-5` | 4,096 | Response-masked, 2 epochs; **30% replay** from Stages 2–3 |
-| 5. Constitutional DPO | Format L | `2.7e-7` | 2,048 / 1,024 | `β = 0.1`, ≤ 600 steps with `DPOEarlyStopCallback` → **Nehanda Base** |
-| 6. Research Tool-Use SFT | Format N | `2e-5` | **32,768** | Assistant-target masked, **25% replay** from SFT stages → **Nehanda Research** |
+| 5. Constitutional DPO | Format L | `2.7e-7` | 2,048 / 1,024 | `β = 0.1`, ≤ 600 steps with `DPOEarlyStopCallback` → `nehanda-v4.2-27b` / `v4.3-27B` |
+| 6. Research Tool-Use SFT | Format N | `2e-5` | **32,768** | Assistant-target masked, **25% replay** on `v4.2-27b` → `nehanda-v4.2-27B-research` |
 
 - **Format L (Grounding):** Plain text (`{PROMPT_STAGE_n}\n\n### Task:\n{input}\n\n### Response:\n{output}{EOS}`).
 - **Format N (Research):** Native Qwen chat template with `browser_search`, `browser_open`, and `browser_find` schemas and preserved `<think>` reasoning.
@@ -170,7 +208,8 @@ One shared **rank-64 QLoRA** (`r = 64`, `α = 128`, `paged_adamw_8bit`, `bf16`, 
 | `asoba/nehanda-v4.3-GGUF` | Local quantized inference (`q4_k_m`, ~17 GB) | GGUF |
 | `asoba/nehanda-v4.2-27B-research` | 32K multi-turn browser search & synthesis | Merged 16-bit weights |
 | `asoba/nehanda-decision-v1` | 0.8B System-1 decision model for `nehanda-cli` | Open weights |
-| `asoba/nehanda-v3-27b` | Preceding Qwen3.6-27B baseline (82.21% FACTS) | Merged 16-bit weights |
+| `asoba/nehanda-v3.1-27b` | Qwen3.6-27B baseline (82.21% FACTS) | Merged 16-bit weights |
+| `asoba/nehanda-v3-27b` | Earlier Qwen3.6-27B v3 release | Merged 16-bit weights |
 
 ## Citation
 

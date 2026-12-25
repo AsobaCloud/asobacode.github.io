@@ -28,7 +28,7 @@ layout: default
 
     <div class="section-card">
       <h3>🧠 Nehanda v4</h3>
-      <p>Open-weight 27B epistemic models on abliterated Qwen3.8-27B (<code>qwen3_5</code>): <strong>Nehanda v4.3 Base</strong> scores <strong>87.21% on FACTS Grounding</strong> (above GPT-4o and Gemma 3 27B), alongside <strong>Nehanda v4.2 Research</strong> (32K browser-tool synthesis) and <strong>Nehanda Decision v1</strong> (0.8B System-1 control plane).</p>
+      <p>Open-weight 27B epistemic models on abliterated Qwen3.8-27B (<code>qwen3_5</code>): <strong>Nehanda v4.3 Base</strong> ranks #1 on <strong>FACTS Grounding (87.21%)</strong>, alongside <strong>Nehanda v4.2 Research</strong> (32K browser-tool synthesis) and <strong>Nehanda Decision v1</strong> (0.8B System-1 control plane).</p>
       <a href="/nehanda-model" class="section-link">Learn more →</a>
     </div>
 

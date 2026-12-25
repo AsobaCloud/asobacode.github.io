@@ -33,9 +33,16 @@ def test_nehanda_model_v4_variants_and_scores():
         "asoba/nehanda-v4.3-27B",
         "asoba/nehanda-v4.3-GGUF",
         "asoba/nehanda-v4.2-27B-research",
+        "asoba/nehanda-v3.1-27b",
         "asoba/nehanda-decision-v1",
     ]:
         assert repo in doc, f"nehanda-model.md missing HuggingFace repo '{repo}'"
+
+    assert "https://asoba.co/nehanda-v4-report" in doc, "nehanda-model.md must link https://asoba.co/nehanda-v4-report"
+    assert "nehanda-v4.2-27b" in doc, "nehanda-model.md must clarify v4.2-27b -> v4.2-27B-research lineage"
+    for entry in ["GPT-6.1 Terra", "84.2%", "Gemini 4 Neon", "81.6%", "Gemma 4 26B A4B", "77.8%", "Claude Sonnet 5.6", "73.0%"]:
+        assert entry in doc, f"nehanda-model.md missing accurate leaderboard entry '{entry}'"
+    assert "Gemini 2.5 Pro Preview" not in doc, "nehanda-model.md must not contain stale Gemini 2.5 Pro Preview row"
 
     nav = read("_data/navigation.yml")
     assert "nehanda-decision-v1" in nav, "_data/navigation.yml must link #nehanda-decision-v1"
