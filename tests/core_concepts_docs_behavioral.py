@@ -93,11 +93,11 @@ def test_navigation_integration():
 
     with open(LAYOUT_HTML, "r", encoding="utf-8") as f:
         layout = f.read()
-    assert "nehanda-cli-core-concepts" in layout, "_layouts/default.html missing nehanda-cli-core-concepts link"
+    assert "site.data.navigation" in layout, "_layouts/default.html must render navigation from site.data.navigation"
 
-    # Specific user requirement: placed after "Getting Started" in default.html menu
-    pattern = r'href="\{\{\s*site\.baseurl\s*\}\}/nehanda-cli-getting-started".*?<\/li>\s*<li>\s*<a href="\{\{\s*site\.baseurl\s*\}\}/nehanda-cli-core-concepts">'
-    assert re.search(pattern, layout, re.DOTALL), "nehanda-cli-core-concepts is not placed immediately after Getting Started in _layouts/default.html"
+    # Specific user requirement: placed after "Getting Started" in _data/navigation.yml
+    pattern = r'url:\s*/nehanda-cli-getting-started[\s\S]*?url:\s*/nehanda-cli-core-concepts'
+    assert re.search(pattern, nav), "nehanda-cli-core-concepts is not placed after Getting Started in _data/navigation.yml"
 
     with open(INDEX_CLI, "r", encoding="utf-8") as f:
         cli_index = f.read()

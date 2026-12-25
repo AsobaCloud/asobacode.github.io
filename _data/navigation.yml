@@ -3,39 +3,54 @@
 - title: Home
   url: /
 
-- title: nehanda-cli
+- title: Nehanda LLM
+  url: /nehanda-model
+
+- title: Nehanda CLI
   url: /nehanda-cli
-  children:
-    - title: Getting Started
-      url: /nehanda-cli-getting-started
-    - title: Core Concepts
-      url: /nehanda-cli-core-concepts
-    - title: Architecture
-      url: /nehanda-cli-architecture
-    - title: Engine & Turn Loop
-      url: /nehanda-cli-engine
-    - title: SDLC Workflow
-      url: /nehanda-cli-sdlc
-    - title: Built-in Tools
-      url: /nehanda-cli-tools
-    - title: REPL Reference
-      url: /nehanda-cli-repl
-    - title: Permissions
-      url: /nehanda-cli-permissions
-    - title: Configuration
-      url: /nehanda-cli-configuration
-    - title: Providers
-      url: /nehanda-cli-providers
-    - title: Tool Calling
-      url: /nehanda-cli-tool-calling
-    - title: MCP Integration
-      url: /nehanda-cli-mcp
-    - title: Database
-      url: /nehanda-cli-database
-    - title: Hooks
-      url: /nehanda-cli-hooks
-    - title: Pipe Mode
-      url: /nehanda-cli-pipe-mode
+  groups:
+    - group: Overview & Getting Started
+      items:
+        - title: Overview
+          url: /nehanda-cli
+        - title: Getting Started
+          url: /nehanda-cli-getting-started
+    - group: Core Concepts
+      items:
+        - title: Core Concepts
+          url: /nehanda-cli-core-concepts
+        - title: Architecture
+          url: /nehanda-cli-architecture
+        - title: SDLC Workflow
+          url: /nehanda-cli-sdlc
+    - group: Guides & Workflows
+      items:
+        - title: Interactive TUI & Recovery
+          url: /nehanda-cli-repl
+        - title: Headless & Pipe Mode
+          url: /nehanda-cli-pipe-mode
+        - title: Providers & System-1
+          url: /nehanda-cli-providers
+        - title: MCP & ODSE Middleware
+          url: /nehanda-cli-mcp
+        - title: Hooks & Extensibility
+          url: /nehanda-cli-hooks
+    - group: Operations & Diagnostics
+      items:
+        - title: Diagnostics & Runbooks
+          url: /nehanda-cli-diagnostics
+        - title: Model Evaluation (L0–L5)
+          url: /nehanda-cli-evaluation
+    - group: Reference
+      items:
+        - title: Built-in Tools
+          url: /nehanda-cli-tools
+        - title: Permissions & Sandbox
+          url: /nehanda-cli-permissions
+        - title: Configuration & Env
+          url: /nehanda-cli-configuration
+        - title: Database & Events
+          url: /nehanda-cli-database
 
 - title: MCP Servers
   url: /mcp-servers
@@ -49,8 +64,18 @@
     - title: Client Configuration
       url: /mcp-servers#client-configuration
 
-- title: Nehanda v3
-  url: /nehanda-model
+- title: Free Tools
+  url: /dependencies
+  children:
+    - title: Solar Forecast
+      url: https://asoba.co/forecast.html
+    - title: Solar ROI Estimate
+      url: https://asoba.co/solar-estimation.html
 
-- title: ODS-E
+- title: ODS-E ↗
   url: https://opendataschema.energy
+  external: true
+
+- title: Research ↗
+  url: https://asoba.co/research
+  external: true

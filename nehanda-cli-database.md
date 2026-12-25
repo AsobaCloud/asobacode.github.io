@@ -1,218 +1,46 @@
 ---
-title: "Database"
+title: "Database & Events"
 layout: default
 parent: "Nehanda CLI"
-nav_order: 13
+nav_order: 14
 ---
 
-# Database (Schema v4)
+# Database & Events (Schema v5)
 
-Nehanda CLI persists all session state, execution provenance, memory graphs, and governance audit records in a local SQLite database. You own this data — no cloud relay or server daemon is required. The database uses Write-Ahead Logging (WAL) for concurrent read performance.
+Nehanda CLI v2 persists all session state, execution provenance, Jev-Mem graphs, and workflow records in a local SQLite database (`better-sqlite3`, `PRAGMA journal_mode = WAL`).
+
+---
 
 ## Location & Settings
 
 | Setting | Value |
-|:---|:---|
-| **Default path** | `~/.config/nehanda/ona-session.db` |
-| **Override** | `AGENT_SDLC_DB` environment variable |
-| **Journal mode** | `WAL` (Write-Ahead Logging) |
-| **Foreign keys** | Enabled (`PRAGMA foreign_keys = ON`) |
-| **Busy timeout** | 30,000 ms (handles concurrent background checks) |
-| **Schema version** | **v4** (tracked in `schema_meta`) |
+|---|---|
+| **v2 Default Path** | `~/.config/nehanda/ona-v2-session.db` (`NEHANDA_DIR` + `NEHANDA_V2='1'`) |
+| **v1 Legacy Path** | `~/.config/nehanda/ona-session.db` (sunsetting) |
+| **Schema Version** | `SCHEMA_VERSION = 5` (`schema.sql` and `v2/schema.sql` are byte-identical) |
+| **Journal Mode** | `WAL` (Write-Ahead Logging) |
 
 ---
 
-## Schema Architecture (v4)
+## Core Tables (Schema v5)
 
-The database consists of 18 tables and FTS5 indexes:
-
-```
-├── Core Audit & State
-│   ├── schema_meta          # Versioning & metadata
-│   ├── conversations        # Project paths, timestamps, active SDLC phase
-│   ├── sessions             # Turn-level session groupings
-│   ├── transcript_entries   # Full audit sequence of user, assistant, and tool payloads
-│   ├── state                # Key-value store per conversation
-│   ├── plans                # Governed Plan Triad artifacts
-│   ├── summaries            # Conversation context compaction summaries
-│   ├── events               # Lifecycle and subagent milestones
-│   └── settings_snapshot    # Merged active configuration
-├── SDLC Execution Provenance (Schema v4)
-│   ├── test_executions      # Structured Given-When-Then runner executions
-│   ├── red_evidence         # Genuine test runner RED failure records
-│   └── safety_evidence      # Mandatory safety checker outputs & branch coverage
-├── Safety & Governance Logging
-│   ├── tool_permission_log  # Every allow/deny/ask decision with reasoning
-│   └── hook_invocations     # Complete execution log for event hooks
-└── Memory & Domain Invariants
-    ├── pinned_context       # Domain invariants preserved across compaction
-    ├── memories             # Jev-Mem observation nodes
-    ├── memories_fts         # FTS5 full-text search virtual table
-    ├── memory_edges         # Semantic, temporal, causal, entity graph edges
-    └── laya_jev_state       # Laya System-1 session control block
-```
+- **Session & Workflow:** `schema_meta`, `conversations` (`phase` defaults to `'idle'`), `sessions`, `state`, `plans`, `summaries`, `events`, `records` (added in Schema v5 for the `#66` explore-convergence contract), `settings_snapshot`, `task_ratings`.
+- **Jev-Mem Graph:** `memories` (`provenance`, `entities_json`, `t_episodic`, `t_semantic`, `t_procedural`, `t_preference`, `observation_ts`), `memories_fts` (FTS5 `porter unicode61`), `memory_edges` (`semantic | temporal | causal | entity`, `UNIQUE(src_id, dst_id, relation)`), `laya_jev_state`, `pinned_context`.
+- **Evidence & Audit:** `transcript_entries`, `hook_invocations`, `tool_permission_log`, `red_evidence`, `safety_evidence`, `test_executions`.
 
 ---
 
-## SDLC Execution Provenance Tables (Schema v4)
+## v2 Event Model (`v2_*`)
 
-### `test_executions`
-Durable provenance of executed behavioral tests. Runtime `Bash` executions targeting supported test runners are automatically analyzed and classified to prevent fabricated test passes.
+V2 events are stored in `events` with a `v2_` prefix and scoped to the current task cycle (`id >= MAX(id)` where `event_type = 'v2_task'`):
 
-| Column | Type | Description |
-|:---|:---|:---|
-| `id` | TEXT PK | Unique execution UUID |
-| `conversation_id` | TEXT | Parent conversation ID |
-| `phase` | TEXT | SDLC phase during execution (`create_tests`, `verify`) |
-| `command` | TEXT | Exact test runner command executed |
-| `exit_code` | INTEGER | Process exit code from runner |
-| `started_at` | INTEGER | Start timestamp (epoch ms) |
-| `finished_at` | INTEGER | Completion timestamp (epoch ms) |
-| `classification` | TEXT | Outcome classification (`RED`, `GREEN`, `CRASH`, `SYNTAX_ERROR`) |
-| `evidence_json` | TEXT | Structured runner payload (input hashes, failing assertions, stack trace) |
-
-*Index:* `idx_test_executions_conversation ON test_executions(conversation_id, finished_at)`
-
-### `red_evidence`
-Stores the definitive RED regression failure that justifies advancing from `create_tests` to `planning`.
-
-| Column | Type | Description |
-|:---|:---|:---|
-| `id` | INTEGER PK | Auto-increment |
-| `conversation_id` | TEXT | Parent conversation ID |
-| `command` | TEXT | Failing test runner invocation |
-| `exit_code` | INTEGER | Runner exit code (must be non-zero assertion failure) |
-| `output_digest` | TEXT | SHA-256 digest of failure output |
-| `source` | TEXT | Execution provenance (`manual`, `test_runner`) |
-| `execution_json` | TEXT | JSON snapshot of test runner failure |
-| `created_at` | DATETIME | Timestamp of recorded failure |
-
-### `safety_evidence`
-Stores the outputs and measured branch coverage for mandatory safety checks executed during the `safety` phase.
-
-| Column | Type | Description |
-|:---|:---|:---|
-| `id` | INTEGER PK | Auto-increment |
-| `conversation_id` | TEXT | Parent conversation ID |
-| `checker_name` | TEXT | `js_safety`, `shell_safety`, `python_safety` |
-| `command` | TEXT | Shell invocation for the checker script |
-| `exit_code` | INTEGER | Must be 0 for all three checkers |
-| `output` | TEXT | Checker output logs |
-| `path_coverage` | REAL | Measured branch coverage across changed production files ($\ge 0.70$) |
-| `created_at` | DATETIME | Timestamp of verification |
+- **Lifecycle & Gates:** `v2_task`, `v2_phase`, `v2_sufficiency`, `v2_grounding`, `v2_explore_complete`, `v2_diagnosis`, `v2_diagnose_packaged`, `v2_plan`, `v2_plan_approval`, `v2_reset_ack`, `v2_completion`.
+- **Execution & Safety:** `v2_test_execution`, `v2_red`, `v2_green`, `v2_file_write`, `v2_implementation`, `v2_safety`, `v2_coverage_execution`, `v2_fix_confirmation`, `v2_commit_attempt`, `v2_commit_outcome`, `v2_commit_authorization`, plus `safety_checker` events recorded by `lib/safety-gate.mjs`.
 
 ---
 
-## Memory & Domain Invariant Tables
+## Test & Safety Evidence Contracts
 
-### `pinned_context`
-Session-scoped domain invariants and canonical repository governance documents that survive context compaction unchanged. Used to persist ODSE schema mappings, asset capacity limits, simulation bounds, and auto-pinned canonical files (`AGENTS.md`, `MAP.md`, `CLAUDE.md`) that must not be distilled or discarded during long sessions.
-
-Unlike `memories`, pinned blocks are never passed to the distillation summariser. They are reattached verbatim at the start of every System-2 prompt, before the canonical Jev-Mem header and retrieved evidence.
-
-| Column | Type | Description |
-|:---|:---|:---|
-| `id` | INTEGER PK | Auto-increment |
-| `session_id` | TEXT | Parent session ID |
-| `key` | TEXT | Invariant identifier (e.g. `odse_huawei_map`, `grid_limits`) |
-| `content` | TEXT | Verbatim invariant content |
-| `created_at` | INTEGER | Epoch ms timestamp |
-
-*Index:* `idx_pinned_context_session ON pinned_context(session_id)` (Unique composite key: `(session_id, key)`).
-
-### `memories` & `memories_fts`
-Long-term memory storage with full-text search. The FTS5 virtual table indexes `title`, `content`, `keywords`, and `anticipated_queries` using Porter stemming with Unicode 6.1 support.
-
-Each row represents an observation classified by Laya with overlapping type scores across episodic, semantic, procedural, and preference dimensions.
-
-| Column | Type | Description |
-|:---|:---|:---|
-| `id` | TEXT PK | Memory UUID |
-| `type` | TEXT | Classifier (`jev_observation`, `doc_summary`, etc.) |
-| `title` | TEXT | Summary title |
-| `content` | TEXT | Observation payload |
-| `keywords` | TEXT | Search keywords |
-| `entities_json` | TEXT | Extracted named entities |
-| `t_episodic` | REAL | Episodic weight (0–1) |
-| `t_semantic` | REAL | Semantic weight (0–1) |
-| `t_procedural` | REAL | Procedural weight (0–1) |
-| `t_preference` | REAL | Preference weight (0–1) |
-| `attention_score`| REAL | Relevance score (default: 0.5) |
-
-### `memory_edges`
-Multi-relational graph edges for the Jev-Mem memory plane.
-
-| Column | Type | Description |
-|:---|:---|:---|
-| `id` | INTEGER PK | Auto-increment |
-| `src_id` | TEXT FK | Source memory node |
-| `dst_id` | TEXT FK | Target memory node |
-| `relation` | TEXT | `semantic`, `temporal`, `causal`, or `entity` |
-| `weight` | REAL | Edge probability from Laya relation scoring |
-| `meta_json` | TEXT | Edge metadata |
-
----
-
-## Core Transcript & Audit Tables
-
-### `conversations`
-Tracks the active SDLC phase and project root.
-
-| Column | Type | Description |
-|:---|:---|:---|
-| `id` | TEXT PK | Conversation UUID |
-| `project_dir` | TEXT | Root working directory |
-| `phase` | TEXT | Active SDLC phase (default: `idle`) |
-| `created_at` | TEXT | ISO timestamp |
-| `last_active` | TEXT | ISO timestamp |
-
-### `transcript_entries`
-The complete, immutable turn sequence.
-
-| Column | Type | Description |
-|:---|:---|:---|
-| `id` | INTEGER PK | Auto-increment sequence ID |
-| `session_id` | TEXT FK | Parent session |
-| `sequence` | INTEGER | Ordinal turn number |
-| `entry_type` | TEXT | `user`, `assistant`, or `tool_result` |
-| `payload_json` | TEXT | Full message structure |
-| `tool_use_id` | TEXT | Correlating tool invocation ID |
-
----
-
-## Schema Migrations
-
-Nehanda CLI features an automatic zero-downtime migration engine (`migrateStore` in `lib/store.mjs`):
-
-* **v1 $\rightarrow$ v2:** Added Jev-Mem node columns (`entities_json`, `t_episodic`, etc.), created `memory_edges`, `laya_jev_state`, and created index `idx_memories_conversation`.
-* **v2 $\rightarrow$ v3:** Added `pinned_context` table and session index for persistent domain invariants.
-* **v3 $\rightarrow$ v4:** Added `test_executions`, `red_evidence`, and `safety_evidence`. Migrates legacy `test` phase records to either `create_tests` or `verify` based on whether implementation code was generated.
-
----
-
-## Diagnostic SQL Queries
-
-### Inspect Verified RED/GREEN Test Provenance
-```sql
-SELECT phase, command, exit_code, classification, datetime(started_at/1000, 'unixepoch') AS run_time
-FROM test_executions
-ORDER BY started_at DESC
-LIMIT 10;
-```
-
-### Review Safety Checkers and Branch Coverage
-```sql
-SELECT checker_name, exit_code, path_coverage, created_at
-FROM safety_evidence
-ORDER BY id DESC
-LIMIT 10;
-```
-
-### Audit Blocked Tools and Permission Decisions
-```sql
-SELECT tool_name, decision, reason_json, created_at
-FROM tool_permission_log
-WHERE decision != 'allow'
-ORDER BY id DESC
-LIMIT 20;
-```
+- **`test_executions`:** Written by `lib/workflow.mjs → captureTestExecution`. The structured JUnit artifact (`lib/testEvidence.mjs`) is authoritative: if JUnit reports `failed`/`errored`, `verdictExit` is forced to `1` even if the shell pipeline exited `0`.
+- **Red/Green Identity:** `getCurrentGreenEvidence` must match `red.command`, run on the same test files, and pass `isCurrentTestExecution` source/test hash checks.
+- **Safety Gate:** `hasCurrentSafetyChecks` requires all three checkers (JS, Shell, Python) to have `passed === true`, `exit_code = 0`, a single shared `runId`, and matching `sourceSnapshot(cwd)`.

@@ -2,124 +2,38 @@
 title: "Built-in Tools"
 layout: default
 parent: "Nehanda CLI"
-nav_order: 5
+nav_order: 11
 ---
 
 # Built-in Tools & Safety Checkers
 
-Nehanda CLI ships with 21 built-in tools, 4 declarative safety checkers, a branch coverage collector, and an extensible MCP client. Tool availability is strictly governed by the active phase of the 11-phase SDLC state machine.
+Nehanda CLI v2 registers tools through `v2/lib/tools/index.mjs` and `lib/tools.mjs`, enforcing phase-scoped tool admission (`v2/lib/workflow/machine.mjs`) and symlink-canonical workspace containment (`resolveWithinWorkspace`).
 
 ---
 
-## SDLC Phase Availability Matrix
+## Tool Calling Model (Native + Legacy Rescue)
 
-| Phase | Read, Glob, Grep | Write, Edit, NotebookEdit | Bash | WebFetch, WebSearch | Notes |
-|:---|:---:|:---:|:---:|:---:|:---|
-| `idle` | Allowed | Ask / Gated | Refused if mutating | Allowed | Open research |
-| `explore` | **Allowed** | **Denied** | **Denied** | Allowed | Strictly read-only exploration |
-| `diagnose` | Allowed | **Denied** | **Denied** | Allowed | Evidence synthesis |
-| `create_issue` | Allowed | `.issues/` only | **Denied** | Allowed | Creates task record |
-| `create_tests` | Allowed | **Test files only** | **Allowed** (Test runner) | Allowed | Authors Given/When/Then test |
-| `planning` | **Denied** | **Denied** | **Denied** | **Denied** | Zero tools; structured Plan Triad |
-| `implement` | Allowed | **Allowed** | Allowed | Allowed | Minimal production edits |
-| `verify` | Allowed | **Denied** | **Allowed** (Test runner) | Allowed | Original unchanged test run |
-| `safety` | Allowed | **Denied** | **Allowed** (Checkers) | Allowed | 3 Checkers + $\ge 70\%$ coverage |
-| `confirm_fix` | Allowed | **Denied** | **Denied** | Allowed | Human review |
-| `done` | Allowed | **Denied** | **Allowed** (Git commit) | Allowed | Authorized commit & push |
+- **v2 Primary Path:** `v2/lib/providers/openai.mjs` passes phase-admitted tool schemas natively to OpenAI-compatible `/chat/completions` endpoints. Failed tool executions are returned to the model as structured error results rather than crashing the loop.
+- **Legacy `[TOOL_CALL]` Rescue:** For older v1 proxy deployments that strip `tools` arrays, `lib/orchestrate.mjs` supported prompt-injected `[TOOL_CALL]` parsing.
 
 ---
 
-## File Operations
+## Active v2 Tool Surface
 
-### Read
-Reads file contents with line numbers. Supports pagination via `offset` and `limit`.
-* **Parameters:** `file_path` (string, required), `offset` (integer, optional), `limit` (integer, optional).
-* **Limits:** Files capped at 1,048,576 bytes (1 MB).
-* **Jev-Mem Integration:** In `explore` phase, successful reads populate durable memory nodes. Reading canonical repository guidance (`AGENTS.md`, `MAP.md`, `CLAUDE.md`) automatically pins their full content to `pinned_context_blocks`. Read deduplication is unified across `explore`, `diagnose`, and `create_tests` under the conversation ID to prevent redundant re-reads across phase transitions.
+### Explore & Workspace Tools (`v2/lib/tools/index.mjs`, `lib/tools.mjs`)
+- **`Read`** — Reads workspace files (default line limit `200` in the v2 UI adapter), wrapped with `resolveWithinWorkspace`.
+- **`Glob`** — Discovers matching files in the workspace.
+- **`Grep`** — Searches file contents in the workspace.
+- **`NotebookRead` / `NotebookEdit` / `NotebookExecute`** — Reads, edits (`insert`, `replace`, `delete`, `move`), and executes Jupyter notebooks via `v2/lib/notebook.mjs` and `v2/lib/scripts/notebook_kernel.py`.
+- **`Write` / `Edit`** — Mutates files only in authorized phases (`create_tests` for test paths; `implement` for plan-approved paths).
+- **`Bash`** — Runs commands validated by `lib/bashguard.mjs` (`validateBashCommand`) and `lib/testEvidence.mjs` (`prepareTestEvidenceCommand`).
 
-### Write
-Creates or completely overwrites a file.
-* **Parameters:** `file_path` (string, required), `content` (string, required).
-* **Security:** Paths outside the active working directory are blocked.
-* **Phase Rules:** Blocked in `explore`, `diagnose`, and `planning`. Restricted strictly to `tests/**` during `create_tests`.
+### Safety Checkers & Coverage (`lib/safety-gate.mjs`, `lib/branch-coverage-collector.mjs`)
+During the `safety` phase, `runSafetyChecks` executes all three mandated checkers under a single shared `runId` (timeout `180000 ms`, `maxBuffer` `10 MB`):
+1. `node lib/scripts/js-safety-checker.cjs .`
+2. `bash lib/scripts/shell-safety-checker.sh .`
+3. `python3 lib/scripts/python-safety-checker.py .`
 
-### Edit
-Targeted find-and-replace text modifications.
-* **Parameters:** `file_path` (string, required), `old_string` (string, required), `new_string` (string, required), `replace_all` (boolean, optional).
-* **Behavior:** `old_string` must match uniquely in the file unless `replace_all: true` is specified.
+`collectBranchCoverage` (`lib/branch-coverage-collector.mjs`) binds `coverage/branch-coverage.lcov` to the current GREEN execution identity and requires `MIN_BRANCH_COVERAGE = 70` (≥ 70% changed-production branch coverage).
 
----
-
-## Discovery & Codebase Navigation
-
-### Glob
-Fast directory tree walking matching glob patterns (`**/*.mjs`, `src/**/*.ts`). Skips `node_modules`, `.git`, `.issues`, and build caches.
-* **Parameters:** `pattern` (string, required), `path` (string, optional).
-
-### Grep
-Regular expression content search across files.
-* **Parameters:** `pattern` (string, required), `path` (string, optional), `output_mode` (`files_with_matches`, `content`, `count`), `glob` (string, optional), `-i` (boolean, optional), `-C` (integer, optional).
-
----
-
-## Shell Execution & OS Sandbox
-
-### Bash
-Executes commands in a subprocess via `/bin/bash -c`.
-* **Parameters:** `command` (string, required), `timeout` (integer, default: 120,000 ms).
-* **Bash Guard:** Blocks destructive commands (`sudo`, `push --force`, `rm -rf /`, `chmod -R`).
-* **Interactive Safety Menu:** When a command is blocked by the guard or safety checkers, the TUI presents the `BlockConfirmMenu`:
-  * `[A]` **Approve for Session:** Caches approval in-memory (`cacheSessionApproval`) to avoid repeated prompting.
-  * `[S]` **Run in OS Sandbox:** Executes the command inside an OS-primitives sandbox against an isolated, disposable project copy:
-    * **macOS:** Built-in Seatbelt (`/usr/bin/sandbox-exec`) with deny-default profile.
-    * **Linux:** Bubblewrap (`bwrap`).
-    * **Guarantees:** Confined to disposable copy (256 MiB / 10k entries); host credentials never forwarded; network egress denied by default; optional host allowlist via `NEHANDA_SANDBOX_ALLOWLIST` and unix-socket proxy.
-  * `[C]` **Cancel:** Safely aborts the command.
-* **Headless Auto-Deny:** In pipe mode, blocked commands are denied immediately.
-
----
-
-## Web Access
-
-### WebFetch
-Fetches remote web content or API endpoints (capped at 1 MB, 30s timeout).
-* **Parameters:** `url` (string, required).
-
-### WebSearch
-Web search via DuckDuckGo Lite. Returns top results with titles, URLs, and snippets.
-* **Parameters:** `query` (string, required), `allowed_domains` (string[], optional), `blocked_domains` (string[], optional).
-
----
-
-## User Interaction & Tasks
-
-### AskUserQuestion
-Pauses execution to ask the human operator a clarification question. (Auto-responds `(no response)` in headless pipe mode).
-
-### Brief
-Displays an informational markdown notice in the TUI without injecting into the assistant's context history.
-
-### TodoWrite
-Manages task checklists (`id`, `title`, `status`) and triggers `TaskCreated` or `TaskCompleted` event hooks.
-
----
-
-## Mandatory Safety Checkers & Branch Coverage
-
-In the **`safety` phase**, the model cannot advance to `confirm_fix` until all three mandatory safety checkers pass with exit code 0 and measured branch coverage meets the threshold.
-
-### 1. `JsSafetyChecker`
-* **Script:** `node lib/scripts/js-safety-checker.cjs .`
-* **Checks:** Standalone JavaScript/TypeScript/CJS/MJS syntax, duplicate function declarations, duplicate HTML element IDs, and script-tag syntax errors.
-
-### 2. `ShellSafetyChecker`
-* **Script:** `bash lib/scripts/shell-safety-checker.sh .`
-* **Checks:** Missing `set -euo pipefail`, unquoted variable expansions in destructive commands, silent background job failures, and hardcoded credentials.
-
-### 3. `PythonSafetyChecker`
-* **Script:** `python3 lib/scripts/python-safety-checker.py .`
-* **Checks:** AST security audits (Bandit), Ruff linting, mutable default arguments, and unsafe `eval`/`exec`/`pickle` usage.
-
-### 4. Branch Coverage Collector
-* **Module:** `lib/branch-coverage-collector.mjs`
-* **Threshold:** Must measure $\ge 70\%$ branch coverage across all changed production files based on Istanbul/LCOV or Pytest-cov coverage artifacts. A zero exit code without qualifying branch coverage is rejected.
+See [SDLC Workflow](/nehanda-cli-sdlc) for the phase-by-phase tool admission matrix.

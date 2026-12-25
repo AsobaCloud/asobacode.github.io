@@ -2,12 +2,19 @@
 
 > Open-source AI infrastructure from Asoba Corporation. Hosted at code.asoba.co.
 
-## nehanda-cli
+## nehanda-cli (v2.0.0)
 
-Agentic terminal REPL and single-process engine for energy systems research and governed software development. Enforces an 11-phase SDLC state machine, OS-primitives sandbox confinement (Seatbelt/Bubblewrap), ODSE multi-OEM telemetry normalization, Jev-Mem memory architecture, MCP client, and local SQLite audit trails (Schema v4). Multi-provider support (OpenRouter, Anthropic, Ollama, LM Studio, Nehanda, OpenAI-compatible). AGPL-3.0.
+Agentic terminal TUI and governed SDLC harness (`@asobacloud/nehanda` v2.0.0, Node >= 22) for energy systems research and software engineering. Enforces an 11-phase SDLC state machine (`v2/lib/controller.mjs`), OS-primitives sandbox confinement (Seatbelt/Bubblewrap), ODSE multi-OEM telemetry normalization, Jev-Mem memory architecture, Laya / `kev-0.8b` System-1 control plane, MCP client, and local SQLite audit trails (`~/.config/nehanda/ona-v2-session.db`, Schema v5). AGPL-3.0.
 
 Repository: https://github.com/AsobaCloud/nehanda-cli
 Documentation: https://code.asoba.co/nehanda-cli
+Quickstart: https://code.asoba.co/nehanda-cli-getting-started
+Core Concepts: https://code.asoba.co/nehanda-cli-core-concepts
+Architecture: https://code.asoba.co/nehanda-cli-architecture
+SDLC Workflow: https://code.asoba.co/nehanda-cli-sdlc
+Diagnostics & Runbooks: https://code.asoba.co/nehanda-cli-diagnostics
+Model Evaluation (L0-L5): https://code.asoba.co/nehanda-cli-evaluation
+Database & Events (Schema v5): https://code.asoba.co/nehanda-cli-database
 
 ## Nehanda v3
 

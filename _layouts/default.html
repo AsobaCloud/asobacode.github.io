@@ -26,7 +26,7 @@ layout: default
       <span class="site-title">Asoba Open Source</span>
     </div>
     <div class="search-container-top">
-      <input type="text" id="search-input" placeholder="Search the Docs">
+      <input type="text" id="search-input" placeholder="Search the Docs (⌘K)">
       <div id="search-results" class="search-results"></div>
     </div>
     <div class="top-links">
@@ -40,85 +40,40 @@ layout: default
   <div class="sidebar">
     <nav class="side-nav">
       <ul class="nav-list">
-        <!-- Home -->
+        {% for item in site.data.navigation %}
         <li class="nav-item">
           <div class="nav-header">
-            <a href="{{ site.baseurl }}/">Home</a>
-          </div>
-        </li>
-
-        <!-- Nehanda Model -->
-        <li class="nav-item">
-          <div class="nav-header">
-            <a href="{{ site.baseurl }}/nehanda-model">Nehanda LLM</a>
-          </div>
-        </li>
-
-        <!-- Nehanda CLI -->
-        <li class="nav-item">
-          <div class="nav-header">
-            <a href="{{ site.baseurl }}/nehanda-cli">Nehanda CLI</a>
+            {% if item.external %}
+            <a href="{{ item.url }}" target="_blank">{{ item.title }}</a>
+            {% else %}
+            <a href="{{ site.baseurl }}{{ item.url }}">{{ item.title }}</a>
+            {% endif %}
+            {% if item.groups or item.children %}
             <span class="toggle-icon">+</span>
+            {% endif %}
           </div>
+          {% if item.groups %}
           <ul class="sub-menu">
-            <li><a href="{{ site.baseurl }}/nehanda-cli-getting-started">Getting Started</a></li>
-            <li><a href="{{ site.baseurl }}/nehanda-cli-core-concepts">Core Concepts</a></li>
-            <li><a href="{{ site.baseurl }}/nehanda-cli-architecture">Architecture</a></li>
-            <li><a href="{{ site.baseurl }}/nehanda-cli-engine">Engine &amp; Turn Loop</a></li>
-            <li><a href="{{ site.baseurl }}/nehanda-cli-sdlc">SDLC Workflow</a></li>
-            <li><a href="{{ site.baseurl }}/nehanda-cli-tools">Built-in Tools</a></li>
-            <li><a href="{{ site.baseurl }}/nehanda-cli-repl">REPL Reference</a></li>
-            <li><a href="{{ site.baseurl }}/nehanda-cli-permissions">Permissions</a></li>
-            <li><a href="{{ site.baseurl }}/nehanda-cli-configuration">Configuration</a></li>
-            <li><a href="{{ site.baseurl }}/nehanda-cli-providers">Providers</a></li>
-            <li><a href="{{ site.baseurl }}/nehanda-cli-tool-calling">Tool Calling</a></li>
-            <li><a href="{{ site.baseurl }}/nehanda-cli-mcp">MCP Integration</a></li>
-            <li><a href="{{ site.baseurl }}/nehanda-cli-database">Database</a></li>
-            <li><a href="{{ site.baseurl }}/nehanda-cli-hooks">Hooks</a></li>
-            <li><a href="{{ site.baseurl }}/nehanda-cli-pipe-mode">Pipe Mode</a></li>
+            {% for grp in item.groups %}
+            <li class="nav-separator">{{ grp.group }}</li>
+            {% for sub in grp.items %}
+            <li><a href="{{ site.baseurl }}{{ sub.url }}">{{ sub.title }}</a></li>
+            {% endfor %}
+            {% endfor %}
           </ul>
-        </li>
-
-        <!-- MCP Servers -->
-        <li class="nav-item">
-          <div class="nav-header">
-            <a href="{{ site.baseurl }}/mcp-servers">MCP Servers</a>
-            <span class="toggle-icon">+</span>
-          </div>
+          {% elsif item.children %}
           <ul class="sub-menu">
-            <li><a href="{{ site.baseurl }}/mcp-servers#asoba-platform-sdk">Asoba Platform SDK</a></li>
-            <li><a href="{{ site.baseurl }}/mcp-servers#zorora-economic-data">Zorora Economic Data</a></li>
-            <li><a href="{{ site.baseurl }}/mcp-servers#nehanda-cli-integration">Nehanda CLI Integration</a></li>
-            <li><a href="{{ site.baseurl }}/mcp-servers#client-configuration">Client Configuration</a></li>
+            {% for sub in item.children %}
+            {% if sub.url contains 'http' %}
+            <li><a href="{{ sub.url }}" target="_blank">{{ sub.title }}</a></li>
+            {% else %}
+            <li><a href="{{ site.baseurl }}{{ sub.url }}">{{ sub.title }}</a></li>
+            {% endif %}
+            {% endfor %}
           </ul>
+          {% endif %}
         </li>
-
-        <!-- Other Tools -->
-        <li class="nav-item">
-          <div class="nav-header">
-            <a href="{{ site.baseurl }}/dependencies">Free Tools</a>
-            <span class="toggle-icon">+</span>
-          </div>
-          <ul class="sub-menu">
-            <li><a href="https://asoba.co/forecast.html">Solar Forecast</a></li>
-            <li><a href="https://asoba.co/solar-estimation.html">Solar ROI Estimate</a></li>
-          </ul>
-        </li>
-
-        <!-- ODS-E -->
-        <li class="nav-item">
-          <div class="nav-header">
-            <a href="https://opendataschema.energy" target="_blank">ODS-E ↗</a>
-          </div>
-        </li>
-
-        <!-- Research -->
-        <li class="nav-item">
-          <div class="nav-header">
-            <a href="https://asoba.co/research" target="_blank">Research ↗</a>
-          </div>
-        </li>
-
+        {% endfor %}
       </ul>
     </nav>
   </div>
@@ -126,6 +81,37 @@ layout: default
 
   <div class="content">
     {{ content }}
+    {% assign cli_nav = site.data.navigation | where: "url", "/nehanda-cli" | first %}
+    {% if cli_nav and cli_nav.groups %}
+      {% assign flat_items = "" | split: "" %}
+      {% for grp in cli_nav.groups %}
+        {% for sub in grp.items %}
+          {% assign flat_items = flat_items | push: sub %}
+        {% endfor %}
+      {% endfor %}
+      {% assign clean_url = page.url | remove: ".html" %}
+      {% for sub in flat_items %}
+        {% if sub.url == clean_url or sub.url == page.url %}
+          {% assign prev_idx = forloop.index0 | minus: 1 %}
+          {% assign next_idx = forloop.index0 | plus: 1 %}
+          <nav class="doc-pager" aria-label="Page navigation" style="display:flex;justify-content:space-between;margin-top:48px;padding-top:20px;border-top:1px solid #e0e0e0;">
+            <div>
+              {% if prev_idx >= 0 %}
+                {% assign prev_item = flat_items[prev_idx] %}
+                <a href="{{ site.baseurl }}{{ prev_item.url }}">← {{ prev_item.title }}</a>
+              {% endif %}
+            </div>
+            <div>
+              {% if next_idx < flat_items.size %}
+                {% assign next_item = flat_items[next_idx] %}
+                <a href="{{ site.baseurl }}{{ next_item.url }}">{{ next_item.title }} →</a>
+              {% endif %}
+            </div>
+          </nav>
+          {% break %}
+        {% endif %}
+      {% endfor %}
+    {% endif %}
   </div>
 
   <nav class="page-toc" id="page-toc">
@@ -202,17 +188,25 @@ layout: default
         });
       });
 
-      // Auto-expand current section
-      document.querySelectorAll('.nav-header a').forEach(link => {
+      // Cmd+K / Ctrl+K focuses search
+      document.addEventListener('keydown', function(e) {
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+          e.preventDefault();
+          const searchInput = document.getElementById('search-input');
+          if (searchInput) searchInput.focus();
+        }
+      });
+
+      // Auto-expand current section (including sub-menu links)
+      document.querySelectorAll('.nav-header a, .sub-menu a').forEach(link => {
         const href = link.getAttribute('href');
+        if (!href) return;
         const linkPath = href.split('#')[0].replace(/\/$/, '') || '/';
-        const currentPathClean = currentPath.replace(/\/$/, '') || '/';
+        const currentPathClean = currentPath.replace(/\.html$/, '').replace(/\/$/, '') || '/';
         
-        if (currentPathClean === linkPath || currentPathClean.startsWith(linkPath + '/')) {
-          // Mark as active
+        if (currentPathClean === linkPath || (linkPath !== '/' && currentPathClean.startsWith(linkPath + '/'))) {
           link.classList.add('active');
           
-          // Expand parent menus
           let parent = link.closest('.nav-item');
           while (parent) {
             const subMenu = parent.querySelector('.sub-menu');

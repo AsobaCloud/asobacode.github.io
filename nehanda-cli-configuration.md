@@ -2,117 +2,55 @@
 title: "Configuration"
 layout: default
 parent: "Nehanda CLI"
-nav_order: 8
+nav_order: 13
 ---
 
 # Configuration & Environment Variables
 
-Nehanda CLI uses a layered configuration system combining project-level configuration files, user-level global configuration, environment variables, and SQLite database snapshots.
+Nehanda CLI v2 uses `lib/settings.mjs` (`File > DB > Defaults`) with fail-loud validation, alongside environment variables for endpoints, Laya daemon transport, and paths.
 
 ---
 
-## Configuration Locations & Priority
+## Settings Priority (`lib/settings.mjs`)
 
-Settings are loaded and merged in the following priority order:
-
-| Priority | Source | Path | Purpose |
-|:---|:---|:---|:---|
-| **1 (Highest)** | Interactive Commands | Database `settings_snapshot` | Runtime adjustments from `/model` and `/key` |
-| **2** | Project Settings | `.ona/settings.json` | Project-specific permissions, model overrides, and hooks |
-| **3** | Claude Compat File | `.claude/settings.local.json` | Drop-in compatibility for existing project setups |
-| **4** | Global Agent Config | `~/.config/nehanda/agents.json` | User-wide agent preferences and global keys |
-| **5** | Global MCP Servers | `~/.config/nehanda/mcp.json` | Global Model Context Protocol server definitions |
-
-All project file sources are deep-merged on startup, and database configurations take precedence until files are edited with a newer modification timestamp.
+1. **Settings File / Runtime Updates** — `updateEffectiveSettings` / `/config` & `/model`
+2. **Database Snapshot** — `settings_snapshot` table in `ona-v2-session.db`
+3. **Built-in Defaults** — `DEFAULT_EFFECTIVE` (`system1` block: `engine: 'laya'`, `timeoutMs: 3000`, `coldTimeoutMs: 90000`)
 
 ---
 
-## Environment Variables
+## Environment Variables (v2)
 
-### Core & Persistence
-| Variable | Default | Description |
-|:---|:---|:---|
-| `AGENT_SDLC_DB` | `~/.config/nehanda/ona-session.db` | Path to the local SQLite audit and state database |
-| `SDLC_DISABLE_ALL_HOOKS` | `0` | Set to `1` to bypass all event hooks across all phases |
+| Variable | Default | Purpose |
+|---|---|---|
+| `NEHANDA_V2` | `'1'` (via `v2/bin/cli.mjs`) | Selects v2 mode and `ona-v2-session.db` |
+| `NEHANDA_DIR` | `~/.config/nehanda` | Directory for `ona-v2-session.db` |
+| `NEHANDA_HOME` | `~/.nehanda` | Directory for Laya `venv` and `.laya-ready` marker |
+| `NEHANDA_BASE_URL` | `https://nehanda-ml.asoba.co/v1` | Override System-2 OpenAI-compatible base URL |
+| `NEHANDA_API_KEY` | `""` | Fallback API key when no stored agent key exists |
+| `NEHANDA_PYTHON_BIN` | — | Override Python binary for Python-invoking modules |
+| `LAYA_PYTHON` | `${NEHANDA_HOME}/venv/bin/python` | Override Python interpreter for Laya worker |
+| `LAYA_TRANSPORT` | Unix socket daemon (`SOCK_TRANSPORT`) | Set `stdio` to force per-process stdio child |
+| `LAYA_SOCKET` | `os.tmpdir()/laya-<sha256(NEHANDA_HOME)[0:12]>.sock` | Override Laya Unix-socket daemon path |
+| `LAYA_TIMEOUT_MS` | `3000` | Base per-request Laya sidecar timeout (ms) |
+| `LAYA_FORCE_REPROVISION` | unset | Forces `scripts/postinstall.mjs` to re-provision Laya venv |
+| `LAYA_SINGLE_WINDOW_TOKENS` | `8192` | Worker single-window token limit |
+| `LAYA_MAX_BATCH` | `8` | Worker max batch size |
+| `NEHANDA_SANDBOX_ALLOWLIST` | unset | Comma-separated hostnames allowed from OS sandbox |
 
-### OS-Primitives Sandbox (Seatbelt / Bubblewrap)
-| Variable | Default | Description |
-|:---|:---|:---|
-| `NEHANDA_SANDBOX_ALLOWLIST` | *Unset (deny-all)* | Comma-separated domain names allowed for egress (e.g. `registry.npmjs.org,github.com`) |
-| `NEHANDA_SANDBOX_BACKEND` | *Auto-detected* | Force sandbox backend: `darwin` (Seatbelt) or `linux` (Bubblewrap) |
-| `NEHANDA_SANDBOX_PROXY_SOCKET` | *Auto-generated* | Unix domain socket path used by the in-process allowlist forward proxy |
-
-### Provider Credentials & Hosts
-| Variable | Provider | Description |
-|:---|:---|:---|
-| `OPENROUTER_API_KEY` | OpenRouter | API key for OpenRouter inference |
-| `ANTHROPIC_API_KEY` | Anthropic | API key for Claude models |
-| `ANTHROPIC_AUTH_TOKEN` | Anthropic | OAuth bearer token |
-| `OLLAMA_BASE_URL` | Ollama | Host URL for Ollama instances (default: `http://localhost:11434/v1`) |
-| `OPENAI_API_KEY` | OpenAI-compatible | Generic API key |
-| `OPENAI_BASE_URL` | OpenAI-compatible | Generic base URL |
-| `NEHANDA_API_KEY` | Nehanda Cloud | API key for Nehanda vLLM proxy |
-| `NEHANDA_BASE_URL` | Nehanda Cloud | Base URL (default: `https://nehanda-ml.asoba.co/v1`) |
+*(Legacy v1 variables such as `AGENT_SDLC_DB` and `SDLC_DISABLE_ALL_HOOKS` belong to v1 hook machinery; `V2_MODEL` / `V2_BASE_URL` / `V2_API_KEY` exist only in unused `v2/app.mjs` scaffolding.)*
 
 ---
 
-## Settings Schema Reference
+## Key System-1 & Retrieval Thresholds
 
-Example `.ona/settings.json`:
-
-```json
-{
-  "model_config": {
-    "provider": "openrouter",
-    "model_id": "openai/gpt-4o",
-    "base_url": "https://openrouter.ai/api/v1",
-    "api_key": null,
-    "num_ctx": 128000,
-    "thinking": false,
-    "force_manual_tools": false
-  },
-  "permissions": {
-    "defaultMode": "default",
-    "allow": ["Read", "Glob", "Grep"],
-    "deny": ["Bash"],
-    "ask": ["Write", "Edit"]
-  },
-  "hooks": [
-    {
-      "event": "PreToolUse",
-      "command": "node scripts/check-policy.mjs",
-      "matcher": "Bash"
-    }
-  ],
-  "mcp_servers": {
-    "filesystem": {
-      "command": "npx",
-      "args": ["-y", "@modelcontextprotocol/server-filesystem", "."]
-    }
-  }
-}
-```
-
-### `model_config` Keys
-* `provider` (string): Active provider (`openrouter`, `anthropic`, `ollama`, `lm_studio_local`, `zhipu`, `nehanda`, `openai_compatible`).
-* `model_id` (string): Model identifier passed to the API.
-* `base_url` (string): Host endpoint URL.
-* `thinking` (boolean): When set to `false`, forwards `think: false` to Ollama to disable chain-of-thought overhead.
-* `force_manual_tools` (boolean): Enforces delimiter-based `[TOOL_CALL]` rescue calling even on providers with native tool support.
-
----
-
-## Runtime Inspection (`/config`)
-
-To inspect active configuration, run `/config` in the REPL:
-
-```
-❯ /config
-  Provider:  openrouter
-  Model:     openai/gpt-4o
-  Endpoint:  https://openrouter.ai/api/v1 (32ms)
-  Sidecar:   Laya System-1 (PID 48212, warm)
-  Directory: /Users/shingi/Workbench/energy-project
-```
-
-To modify provider settings interactively, launch the `/model` wizard or use the `/key` shortcut.
+| Constant | Value | Module | Meaning |
+|---|---|---|---|
+| `THETA_ACT` | `0.45` | `lib/jev_read.mjs` | Minimum routing probability for a graph view |
+| `THETA_SUFF` | `0.6` | `lib/jev_read.mjs` | Evidence sufficiency stop threshold |
+| `THETA_CONT` | `0.45` | `lib/jev_read.mjs` | Missing/contradiction & utility cutoff |
+| `DEFAULT_BUDGET` | `12` | `lib/jev_read.mjs` | Graph expansion budget |
+| `BEAM_W` / `MAX_DEPTH` / `TOP_K_EVIDENCE` | `4` / `3` / `6` | `lib/jev_read.mjs` | Beam width, max hops, top-K evidence |
+| `THETA_REL` / `KW_CANDIDATES` | `0.55` / `8` | `lib/jev_write.mjs` | Edge insertion cutoff & candidate cap |
+| `MIN_BRANCH_COVERAGE` | `70` | `v2/lib/execution/verification.mjs` | Required changed-production branch coverage (%) |
+| `MAX_RESTARTS` | `3` | `lib/laya_sidecar.mjs` | Max Laya daemon restarts before reset on healthy pass |

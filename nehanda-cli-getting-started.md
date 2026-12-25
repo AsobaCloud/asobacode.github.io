@@ -7,13 +7,15 @@ nav_order: 1
 
 # Getting Started with Nehanda CLI
 
-Install and configure Nehanda CLI, connect it to your preferred AI inference provider via the interactive configuration wizard, and run your first governed development session.
+Install **Nehanda CLI v2** (`@asobacloud/nehanda` v2.0.0), provision the Laya System-1 control plane, configure your inference provider, and run your first governed session.
+
+> **v2 Active Surface:** `nehanda` (entry `v2/bin/cli.mjs`, or `NEHANDA_V2=1` with `bin/nehanda-ui.mjs`) is the active v2 product. Legacy v1 binaries (`ona`, `ona-code` → `bin/agent.mjs`) are **deprecated and sunsetting**.
 
 ## Requirements
 
 - **Node.js**: v22.0.0 or higher
-- **Python**: 3.10 or higher (for the Laya System-1 control plane)
-- **SQLite**: Local SQLite runtime support
+- **Python**: 3.10 or higher (for the Laya System-1 daemon)
+- **SQLite**: Local SQLite runtime (`better-sqlite3` driver)
 - **Terminal Emulator**: macOS Terminal, iTerm2, Windows Terminal, Ghostty, Alacritty, or any modern terminal emulator
 
 ## 1. Installation
@@ -24,17 +26,9 @@ Install and configure Nehanda CLI, connect it to your preferred AI inference pro
 npm install -g @asobacloud/nehanda
 ```
 
-During install, `npm` automatically executes `postinstall.mjs` to provision a dedicated Python virtual environment and download the [Laya](https://huggingface.co/convaiinnovations/laya) System-1 decision checkpoint (~808 MB). This provisioning runs once — subsequent launches start instantly.
+During install, `npm` executes `scripts/postinstall.mjs` to provision a dedicated Python virtual environment at `${NEHANDA_HOME:-~/.nehanda}/venv`, write the `.laya-ready` marker, and download the [Laya](https://huggingface.co/convaiinnovations/laya) System-1 decision checkpoint. Set `LAYA_FORCE_REPROVISION=1` if you ever need to force re-provisioning.
 
-### Option B: Single-line verified curl installer
-
-```bash
-curl -fsSL https://asoba.co/releases/install.sh | sh
-```
-
-The installer downloads `nehanda-cli-latest.tar.gz` and automatically validates its SHA-256 cryptographic digest against `https://asoba.co/releases/SHA256SUMS` before unpacking into `~/.nehanda`. Prebuilt distribution artifacts (`.tar.gz`, `.bin`, `.dmg`) are signed and checksum-verified.
-
-### Option C: From source
+### Option B: From source
 
 ```bash
 git clone https://github.com/AsobaCloud/nehanda-cli.git
@@ -42,32 +36,33 @@ cd nehanda-cli
 npm install
 ```
 
-The same one-time Laya provisioning runs automatically during `npm install`.
+## 2. Launching Nehanda v2
 
-## 2. Launching Nehanda
-
-Launch the interactive Ink TUI:
+Launch the interactive Ink TUI from your target workspace:
 
 ```bash
+# Active v2 entry point
 nehanda
+
+# Or directly from a source checkout
+node /path/to/nehanda-cli/v2/bin/cli.mjs
+
+# Or explicitly with NEHANDA_V2=1
+NEHANDA_V2=1 node /path/to/nehanda-cli/bin/nehanda-ui.mjs
 ```
 
-Or via the built-in aliases:
+*(Deprecated v1 aliases `ona` and `ona-code` invoke `bin/agent.mjs` and are sunsetting.)*
 
-```bash
-ona
-ona-code
-```
+On first startup, v2:
+1. Verifies Laya readiness via `ensureLayaReady()` (`NEHANDA_HOME/.laya-ready` and `venv/bin/python`).
+2. Resolves your workspace root via `git rev-parse --show-toplevel` (falling back to `cwd`).
+3. Opens the local SQLite database at `~/.config/nehanda/ona-v2-session.db` (Schema v5, WAL mode).
 
-On first startup, Nehanda initializes your local SQLite audit database at `~/.config/nehanda/ona-session.db` (schema v4) and presents the interactive REPL prompt:
+## 3. Provider Setup
 
-```
-❯ 
-```
+By default, v2 connects to Nehanda's OpenAI-compatible endpoint (`https://nehanda-ml.asoba.co/v1`, overridable via `NEHANDA_BASE_URL` and `NEHANDA_API_KEY`).
 
-## 3. Provider Setup (/model Wizard)
-
-Nehanda CLI features a unified, interactive Goose-style configuration wizard. Run `/model` in the REPL:
+You can also switch providers interactively with `/model`:
 
 ```
 ❯ /model
@@ -79,133 +74,39 @@ Nehanda CLI features a unified, interactive Goose-style configuration wizard. Ru
 │  ○ LM Studio
 │  ○ Nehanda Cloud
 │  ○ Any OpenAI-compatible API
-└
-◆  API key
-│  sk-or-v1-…
-└
-◆  API host
-│  https://openrouter.ai/api/v1
-└
-  Fetching models from provider…
-◆  Model
-│  ● openai/gpt-4o
-└
-  ✓ Provider / host / model saved — session active
 ```
 
-### Wizard Features & Shortcuts
-
-- **Live Model Catalog Discovery:** The wizard sends an authenticated `GET /models` request (or `/api/tags` for Ollama) to discover all available models dynamically. You can filter and select with arrow keys or enter a custom identifier.
-- **Credential Isolation:** Provider credentials are saved under provider-specific keys. Switching providers never bleeds keys or hosts across configurations.
-- **Secret Masking:** Keys entered during the `/model` wizard or via inline commands are masked during typing (`sk-…`) and redacted in conversation histories and database logs.
-- **Fast Key Shortcut:** Set a key directly and jump into model selection in one step:
-  ```
-  ❯ /key openrouter sk-or-v1-...
-  ```
-- **Read-Only Status:** Inspect active provider, model, endpoint health, and latency at any time:
-  ```
-  ❯ /config
-  ```
-
-### Local Inference (Ollama / LM Studio)
-
-1. Launch your local instance (e.g. `ollama serve` on port 11434, or LM Studio on port 1234).
-2. Type `/model`, select **Ollama** or **LM Studio**, confirm the local host (`http://localhost:11434/v1`), and pick your installed model from the discovered list.
-3. Nehanda automatically detects Ollama native tool support and sets `think: false` for models that support explicit reasoning toggling.
-
----
+- **Read-Only Status:** Run `/config` to inspect the active provider, model, endpoint latency, and System-1 engine (`laya` or `kev-0.8b`).
+- **Local Inference:** For Ollama (`http://localhost:11434/v1`) or LM Studio (`http://localhost:1234/v1`), select the provider in `/model` or point `NEHANDA_BASE_URL` to your local server.
 
 ## 4. Sandbox Setup (OS-Primitives Confinement)
 
-When execution checkers flag a shell command or script, the safety menu presents an **[S] Run in OS Sandbox** option. Commands executed in the sandbox run in a disposable, credential-filtered snapshot of your project with zero container overhead:
+When execution checkers flag a command, the safety menu offers **[S] Run in OS Sandbox** using a disposable, credential-filtered project snapshot:
 
-- **macOS:** Utilizes the built-in Apple Seatbelt framework (`/usr/bin/sandbox-exec`) with a deny-default profile.
-- **Linux:** Utilizes `bubblewrap` (`bwrap`). Install via package manager:
+- **macOS:** Built-in Apple Seatbelt (`/usr/bin/sandbox-exec`).
+- **Linux:** `bubblewrap` (`bwrap`):
   ```bash
   # Ubuntu/Debian
   sudo apt install bubblewrap
-
-  # Fedora/RHEL
-  sudo dnf install bubblewrap
-
-  # Arch Linux
-  sudo pacman -S bubblewrap
   ```
 
-### Sandbox Isolation Properties
+Network egress is blocked by default; export `NEHANDA_SANDBOX_ALLOWLIST="registry.npmjs.org,github.com"` to allow specific hosts via `NEHANDA_SANDBOX_PROXY_SOCKET`.
 
-- **Disposable Snapshot:** Creates an isolated working copy (up to 256 MiB / 10,000 entries / depth 64; credential and dependency directories excluded). Changes made in the sandbox are discarded after execution.
-- **Default Egress Block:** Network egress is denied by default.
-- **Optional Egress Allowlist:** To allow specific package registries or endpoints from inside the sandbox, export `NEHANDA_SANDBOX_ALLOWLIST` before running `nehanda`:
-  ```bash
-  export NEHANDA_SANDBOX_ALLOWLIST="registry.npmjs.org,github.com"
-  nehanda
-  ```
-  Nehanda spins up an in-process unix-domain-socket proxy (`NEHANDA_SANDBOX_PROXY_SOCKET`) that permits requests only to those exact hostnames.
+## 5. Your First v2 Task
 
----
-
-## 5. Your First Session
-
-Once connected, ask Nehanda to inspect your environment:
+Submit a read-only question in the TUI:
 
 ```
-❯ Read package.json and summarize this repository
+❯ Read package.json and summarize the active scripts and dependencies.
 ```
 
-The engine will:
-1. Stream reasoning progress live in the TUI spinner (`⠋ Thinking (42 tokens)...`)
-2. Call the `Read` tool (`⚙ Read(package.json)`)
-3. Return the result with context metadata
-4. Present a markdown-formatted summary at terminal default contrast
+Submitting a task starts **Explore** with read-only tools (`Read`, `Glob`, `Grep`, `NotebookRead`) constrained to your workspace via `resolveWithinWorkspace`. The terminal displays the active phase, tool calls, and evidence-backed synthesis. Press `Esc` at any time to cancel cleanly and leave the run recoverable via `/resume` or `/retry`.
 
-### Triggering the Governed SDLC Workflow
-
-To initiate software development under strict governance, propose an objective:
-
-```
-❯ Implement energy yield reconciliation for Huawei inverter logs
-```
-
-The engine prompts:
-```
-Use SDLC workflow (11-phase governed state machine)? [Y/n]
-```
-
-Press Enter to initiate the canonical 11-phase workflow:
-1. **`explore`** — Scans architecture documentation and schema definitions (read-only tools; 20-request ceiling)
-2. **`diagnose`** — Formulates an evidenced root cause analysis
-3. **`create_issue`** — Registers an issue artifact under `.issues/`
-4. **`create_tests`** — Authors a behavioral Given-When-Then test and runs it to capture genuine runner **RED** evidence
-5. **`planning`** — Compiles a substantive Plan Triad (files, functions, behaviors) and pauses for your explicit **`[y/N]` approval**
-6. **`implement`** — Applies minimal approved production edits under epistemic isolation
-7. **`verify`** — Runs the original unchanged regression to prove **GREEN**
-8. **`safety`** — Executes all 3 safety checkers (`js-safety-checker.cjs`, `shell-safety-checker.sh`, `python-safety-checker.py`) and validates $\ge 70\%$ branch coverage
-9. **`confirm_fix`** — Displays the complete evidence package for your final confirmation
-10. **`done`** — Commits the changes with the issue reference and cleanly resets to `idle`
-
-See [SDLC Workflow](/nehanda-cli-sdlc) for the complete reference.
-
----
-
-## 6. Useful Daily Commands
-
-```
-❯ /help               # List all top-level and subcommand options
-❯ /model              # Interactive provider & model selection wizard
-❯ /config             # Read-only configuration & endpoint latency check
-❯ /mcp status         # Inspect connected MCP servers and tools
-❯ /mcp env unset <svr> <KEY>  # Remove an MCP server environment variable
-❯ /clear              # Reset conversation transcript
-❯ /exit               # Terminate REPL session
-```
-
----
+For governed code changes, the controller advances through the 11-phase SDLC state machine (`idle → explore → diagnose → create_issue → create_tests → planning → implement → verify → safety → confirm_fix → done`). See [SDLC Workflow](/nehanda-cli-sdlc) for the full contract.
 
 ## Next Steps
 
-- [SDLC Workflow](/nehanda-cli-sdlc) — Complete guide to the 11-phase state machine and evidence contracts
-- [Architecture](/nehanda-cli-architecture) — Deep-dive into the 6-layer engine
-- [Permissions & Sandbox](/nehanda-cli-permissions) — Policy modes and OS-primitives isolation
-- [Database Schema](/nehanda-cli-database) — Querying transcript, test execution, and memory tables
-- [Built-in Tools](/nehanda-cli-tools) — Reference for all 21 tools and safety checkers
+- [Core Concepts](/nehanda-cli-core-concepts) — System-1/System-2 cognition and Jev-Mem
+- [Architecture](/nehanda-cli-architecture) — v2 boot chain, controller, and tool loop
+- [Interactive TUI & Recovery](/nehanda-cli-repl) — `/resume`, `/retry`, `/commit`, `/done`, and `Esc`
+- [Diagnostics & Runbooks](/nehanda-cli-diagnostics) — Laya daemon health checks and SQLite queries
