@@ -3,8 +3,15 @@
 - title: Home
   url: /
 
-- title: Nehanda LLM
+- title: Nehanda Models
   url: /nehanda-model
+  children:
+    - title: Nehanda v4.3 Base
+      url: /nehanda-model#nehanda-v43-base
+    - title: Nehanda v4.2 Research
+      url: /nehanda-model#nehanda-v42-research
+    - title: Nehanda Decision v1
+      url: /nehanda-model#nehanda-decision-v1
 
 - title: Nehanda CLI
   url: /nehanda-cli

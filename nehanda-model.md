@@ -1,13 +1,13 @@
 ---
-title: "Nehanda Model"
+title: "Nehanda Models"
 layout: default
 ---
 
 <div class="page-header">
-  <h1>Nehanda Research Assistant</h1>
+  <h1>Nehanda Open-Weight Models</h1>
   <div class="version-badge">
-    <span class="version-label">Version</span>
-    <span class="version-value">v3.1 (27B)</span>
+    <span class="version-label">Latest</span>
+    <span class="version-value">v4.3 Base / v4.2 Research / Decision v1</span>
     <span class="version-separator">|</span>
     <span class="version-label">License</span>
     <span class="version-value">Open Weight</span>
@@ -15,24 +15,61 @@ layout: default
 </div>
 
 <div class="quick-start-section">
-  <a href="https://huggingface.co/asoba/nehanda-v3-27b" class="quick-start-button" target="_blank">
-    View on HuggingFace
+  <a href="https://huggingface.co/asoba/nehanda-v4.3-27B" class="quick-start-button" target="_blank">
+    v4.3 Base (HuggingFace)
   </a>
-  <a href="https://huggingface.co/asoba/nehanda-rag-synthesis-27b-gguf" class="quick-start-button" style="margin-top: 12px; display: inline-block; font-size: 0.95em;" target="_blank">
-    Download Quantized GGUF
+  <a href="https://huggingface.co/asoba/nehanda-v4.3-GGUF" class="quick-start-button" style="margin-top: 12px; display: inline-block; font-size: 0.95em;" target="_blank">
+    v4.3 Quantized GGUF
+  </a>
+  <a href="https://huggingface.co/asoba/nehanda-v4.2-27B-research" class="quick-start-button" style="margin-top: 12px; display: inline-block; font-size: 0.95em;" target="_blank">
+    v4.2 Research (32K)
+  </a>
+  <a href="https://huggingface.co/asoba/nehanda-decision-v1" class="quick-start-button" style="margin-top: 12px; display: inline-block; font-size: 0.95em;" target="_blank">
+    Decision v1 (0.8B)
   </a>
   <p class="quick-start-subtext">
-    Read the full research report: <a href="pub-nehanda-v3.html" target="_blank">Epistemic Fine-Tuning of Open-Weight LLMs for Deep Research</a>
+    Open-weight epistemic models built for <strong>research sovereignty</strong>: operator-controlled engagement, strict source-boundary fidelity, and local deployment on commodity GPUs.
   </p>
 </div>
 
 ## Overview
 
-Nehanda v3.1 is a fine-tuned **Qwen3.6-27B VL** model trained for **RAG synthesis** — the capability to read source documents and produce grounded responses without fabricating claims. Evaluated on the public FACTS Grounding benchmark under a 3-judge majority vote protocol across three distinct model families (`Gemini 3.7 Flash`, `GPT-OSS 120B`, and `glm-5-turbo`), it achieves **82.21% factuality**, outperforming GPT-4o (80.00%) and Gemma 3 27B (74.90%).
+**Nehanda v4** is a library of 27B open-weight models produced by one training pipeline on an abliterated **Qwen3.8-27B** base (`huihui-ai/Huihui-Qwen3.8-27B-abliterated`), complemented by **Nehanda Decision v1** (`asoba/nehanda-decision-v1`), a 0.8B System-1 decision model used in [Nehanda CLI](/nehanda-cli).
 
-The result demonstrates that **epistemic behavior** — source fidelity, evidence boundary enforcement, refusal to fabricate — is a trainable capability that targeted fine-tuning installs more efficiently than scale alone. The model was trained with **1.15% of parameters** for approximately **$135 of GPU time** on a single NVIDIA L40S.
+- **Research Sovereignty:** Adapting an abliterated base removes upstream vendor refusal boundaries so the operator—not the model vendor—decides what primary sources are examined, while the epistemic curriculum enforces evidence-first, uncertainty-aware answers.
+- **Architectural Continuity (`qwen3_5`):** Both Qwen3.6-27B (v3.1) and Qwen3.8-27B (v4) share the 64-layer `qwen3_5` hybrid architecture interleaving **Gated DeltaNet** (linear attention with fixed-size recurrent state) and **Gated Attention** in a 3:1 ratio. Constant-size recurrent state keeps memory and compute bounded at **32,768+ tokens**, making `q4_k_m` local inference (~17 GB weights) viable on a single 24 GB GPU. Vision towers are stripped at load (`finetune_vision=False`).
 
-## Key Results
+---
+
+## Model Portfolio
+
+### Nehanda v4.3 Base (`asoba/nehanda-v4.3-27B`) {#nehanda-v43-base}
+
+**Nehanda v4.3 Base** is the latest retrained Base checkpoint—built specifically to correct `<think>` supervision and formatting issues from the older Qwen3.6 JSONL training set—for answering from authoritative documents the operator already holds.
+
+- **FACTS Grounding Score:** **87.21%** (750/860 majority vote on the standardized 3-judge panel: `gemini-3.5-flash-lite`, `gpt-4o-mini`, `claude-sonnet-5`), outperforming GPT-4o (80.00%), Claude 3.5 Sonnet (83.80%), and Gemma 3 27B (74.90%).
+- **Primary Use Cases:** Single-turn RAG synthesis, O&M triage (e.g., PV Insight over 20,695 indexed OEM manual chunks), incident dossiers, and compliance/diligence analysis without `<think>` token overhead.
+- **Artifacts:** Merged 16-bit weights (`asoba/nehanda-v4.3-27B`) and quantized GGUF (`asoba/nehanda-v4.3-GGUF`).
+
+### Nehanda v4.2 Research (`asoba/nehanda-v4.2-27B-research`) {#nehanda-v42-research}
+
+**Nehanda v4.2 Research** is an earlier rank-64 LoRA specialization fine-tuned on top of the older v4.2 Base over **32,768-token** OpenResearcher trajectories for open-ended, multi-turn evidence discovery.
+
+- **FACTS Grounding Score:** **70.35%** (605/860 majority vote; 30/860 items hit the 1,024-token generation limit inside `<think>` tags on single-turn FACTS prompts, whereas v4.3 Base removed `<think>` supervision).
+- **Capabilities:** Multi-turn `browser_search`, `browser_open`, and `browser_find` orchestration with explicit `[n]`-cursor state, interleaved `<think>` hypothesis revision, and 25% grounding SFT replay.
+- **Primary Use Cases:** Open-ended market, macro, and regulatory diligence (e.g., Zorora briefs) where the model must actively locate, navigate, and reconcile external sources across a 32K loop.
+
+### Nehanda Decision v1 (`asoba/nehanda-decision-v1`) {#nehanda-decision-v1}
+
+**Nehanda Decision v1** is Asoba's open-weight **0.8B System-1 decision model** used by [Nehanda CLI v2](/nehanda-cli) (configured via `kev-0.8b` in `lib/system1.mjs`) as a fast, HTTP-served (`POST /v1/systemone`) System-1 control plane alongside Laya for memory routing, evidence sufficiency, and grounding gates.
+
+---
+
+## Key Results (FACTS Grounding Benchmark)
+
+Evaluated on the 860-example public split (`google/FACTS-grounding-public`) under the standardized 3-judge majority-vote protocol (`gemini-3.5-flash-lite`, `gpt-4o-mini`, `claude-sonnet-5`).
+
+<img src="{{ site.baseurl }}/assets/images/facts_grounding_leaderboard.svg" alt="FACTS Grounding Leaderboard" class="screenshot">
 
 <div class="results-table-container">
 <table class="results-table">
@@ -41,7 +78,7 @@ The result demonstrates that **epistemic behavior** — source fidelity, evidenc
 <th>Model</th>
 <th>FACTS Grounding Score</th>
 <th>Parameters</th>
-<th>Evaluation Protocol</th>
+<th>Access / Notes</th>
 </tr>
 </thead>
 <tbody>
@@ -50,6 +87,12 @@ The result demonstrates that **epistemic behavior** — source fidelity, evidenc
 <td>87.80%</td>
 <td>Proprietary</td>
 <td>Kaggle leaderboard</td>
+</tr>
+<tr class="nehanda-row">
+<td><strong>Nehanda v4.3 Base</strong></td>
+<td class="score-highlight">87.21%</td>
+<td>27B</td>
+<td>Self-hosted (750/860 majority vote; <code>run-003</code>)</td>
 </tr>
 <tr>
 <td>Gemini 2.5 Flash</td>
@@ -61,103 +104,83 @@ The result demonstrates that **epistemic behavior** — source fidelity, evidenc
 <td>Claude 3.5 Sonnet</td>
 <td>83.80%</td>
 <td>Proprietary</td>
-<td>Paper (Jacovi et al.)</td>
+<td>Jacovi et al. (2025)</td>
 </tr>
 <tr class="nehanda-row">
 <td><strong>Nehanda v3.1</strong></td>
 <td class="score-highlight">82.21%</td>
 <td>27B</td>
-<td>3-judge majority vote (Gemini 3.7, GPT-OSS 120B, GLM-5)</td>
+<td>Self-hosted (Qwen3.6-27B baseline)</td>
 </tr>
 <tr>
 <td>GPT-4o</td>
 <td>80.00%</td>
 <td>Proprietary</td>
-<td>Paper (Jacovi et al.)</td>
+<td>Jacovi et al. (2025)</td>
 </tr>
 <tr>
 <td>Gemma 3 27B</td>
 <td>74.90%</td>
 <td>27B</td>
+<td>Self-hosted (Google)</td>
+</tr>
+<tr class="nehanda-row">
+<td><strong>Nehanda v4.2 Research</strong></td>
+<td>70.35%</td>
+<td>27B</td>
+<td>Self-hosted (605/860; 32K browser-tool model, <code>run-002</code>)</td>
+</tr>
+<tr>
+<td>Gemini 3 Flash</td>
+<td>61.90%</td>
+<td>Proprietary</td>
 <td>Kaggle leaderboard</td>
 </tr>
 </tbody>
 </table>
 </div>
 
-> Nehanda v3.1 outperforms Gemma 3 27B — the same-size open-weight model from Google — by 7.31 percentage points. The gap is attributable to the training pipeline, not the base model: both are 27B, both are open-weight, but only Nehanda has been fine-tuned for source fidelity.
+> On the same 27B parameter budget, **Nehanda v4.3 Base (87.21%)** outperforms Gemma 3 27B by **+12.31 percentage points** and GPT-4o by **+7.21 percentage points**, while running on weights an operator can self-host.
 
-## Training Pipeline
+---
 
-Nehanda v3.1 uses a **five-stage stacked QLoRA pipeline**. LoRA adapters are trained across all stages to build epistemic discipline while preserving core base capability.
+## Training Pipeline (Nehanda v4)
 
-| Stage | Purpose | Learning Rate | Sequence Length |
-|-------|---------|---------------|-----------------|
-| 1. Epistemic Foundation | Core calibration: refusal when unanswerable, uncertainty expression | 2e-4 | 2048 |
-| 2. Evidence Hardening | Strict source-boundary enforcement, claim verification | 5e-5 | 2048 |
-| 3. RAG Synthesis | Multi-document synthesis with inline citation & conflict preservation | 2e-5 | 4096 |
-| 4. Constitutional Alignment | Preference optimization pairing grounded vs fabricated responses | 5e-6 | 2048 |
-| 5. Epistemic DPO | Advanced preference tuning contrasting evidence-based vs sycophantic reasoning | 5e-6 | 2048 |
+One shared **rank-64 QLoRA** (`r = 64`, `α = 128`, `paged_adamw_8bit`, `bf16`, Unsloth 4-bit) pipeline produces the v4 library from `huihui-ai/Huihui-Qwen3.8-27B-abliterated`:
 
-The learning rate decays across stages because each stage builds on an increasingly structured foundation — large updates late in the pipeline would disrupt the epistemic behavior installed earlier.
+| Stage | Format | Learning Rate | Context | Key Details |
+|---|---|---|---|---|
+| 1. Epistemic Foundation (SFT) | Format L | `2e-4` | 2,048 | Packed, 1 epoch; blocking gate (`≥ 0.70`) |
+| 2. Epistemic Hardening (SFT) | Format L | `8e-5` | 2,048 | Packed, 1 epoch; false-premise & ranked-source RAG |
+| 3. RAG Synthesis (SFT) | Format L | `2e-5` | 4,096 | Response-masked, 2 epochs; inline citations & conflict preservation |
+| 4. Constitutional SFT | Format L | `2e-5` | 4,096 | Response-masked, 2 epochs; **30% replay** from Stages 2–3 |
+| 5. Constitutional DPO | Format L | `2.7e-7` | 2,048 / 1,024 | `β = 0.1`, ≤ 600 steps with `DPOEarlyStopCallback` → **Nehanda Base** |
+| 6. Research Tool-Use SFT | Format N | `2e-5` | **32,768** | Assistant-target masked, **25% replay** from SFT stages → **Nehanda Research** |
 
-## Base Model
+- **Format L (Grounding):** Plain text (`{PROMPT_STAGE_n}\n\n### Task:\n{input}\n\n### Response:\n{output}{EOS}`).
+- **Format N (Research):** Native Qwen chat template with `browser_search`, `browser_open`, and `browser_find` schemas and preserved `<think>` reasoning.
 
-- **Architecture:** Qwen3.6-27B VL (native vision-language)
-- **Context window:** 262,144 tokens
-- **Vision:** Integrated vision encoder (training is text-only SFT/DPO, vision weights untouched)
-- **Training data:** Energy regulatory documents, intelligence analysis reports, general-purpose synthesis tasks
-- **Training cost:** ~$135 GPU time on a single NVIDIA L40S
-
-## Prompt Schema
-
-Nehanda v3.1 uses a persona-based prompt schema (SEP-020):
-
-```
-{persona}
-
-### Task:
-{input}
-
-### Response:
-```
+---
 
 ## Model Variants
 
-| Variant | Format | Use Case |
-|---------|--------|----------|
-| `asoba/nehanda-v3-27b` | Full weights (HuggingFace) | Full-precision inference, further fine-tuning |
-| `asoba/nehanda-rag-synthesis-27b-gguf` | Quantized GGUF | Local inference via llama.cpp or LM Studio |
-
-## Trade-offs
-
-Nehanda v3.1 sacrifices general capability for epistemic reliability. The model is **not** trained for creative writing, code generation, or open-ended chat. It is trained to read documents and say what they support.
-
-For applications where source fidelity is the core capability — regulatory analysis, intelligence assessment, due diligence, academic research — the trade-off is favorable. For applications where general capability matters more, a frontier model is the better choice.
+| Repository | Role | Format |
+|---|---|---|
+| `asoba/nehanda-v4.3-27B` | Single-turn RAG & grounded synthesis (87.21% FACTS) | Merged 16-bit weights |
+| `asoba/nehanda-v4.3-GGUF` | Local quantized inference (`q4_k_m`, ~17 GB) | GGUF |
+| `asoba/nehanda-v4.2-27B-research` | 32K multi-turn browser search & synthesis | Merged 16-bit weights |
+| `asoba/nehanda-decision-v1` | 0.8B System-1 decision model for `nehanda-cli` | Open weights |
+| `asoba/nehanda-v3-27b` | Preceding Qwen3.6-27B baseline (82.21% FACTS) | Merged 16-bit weights |
 
 ## Citation
 
 ```
-Samudzi, S. (2026). Epistemic Fine-Tuning of Open-Weight LLMs for Deep Research:
-Nehanda v3.1 and the FACTS Grounding Benchmark. Asoba Corporation Technical Report.
-Model: asoba/nehanda-v3-27b.
+Samudzi, S. (2026). Nehanda v4 Technical Report: Research Sovereignty, Epistemic
+Fine-Tuning, and Agentic Deep Research in Open-Weight 27B Models. Asoba Corporation.
+Models: asoba/nehanda-v4.3-27B, asoba/nehanda-v4.2-27B-research, asoba/nehanda-decision-v1.
 ```
 
 <style>
-:root {
-  --primary-black: #000000;
-  --sovereign-black: #0A0A0A;
-  --primary-indigo: #4551BF;
-  --accent-blue: #455BF1;
-  --deep-indigo: #2A3390;
-  --surface-navy: #2E378C;
-  --lilac-border: #C7CCF2;
-  --border-blue: #5C67DE;
-  --accent-purple: #7B86EE;
-  --accent-muted: #8892E0;
-  --pale-surface: #F4F5FC;
-}
-
 .results-table {
   width: 100%;
   border-collapse: separate;

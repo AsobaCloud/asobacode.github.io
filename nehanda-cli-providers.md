@@ -28,14 +28,14 @@ Run `/model` in the TUI to switch between **Nehanda Cloud**, **OpenRouter**, **A
 
 ---
 
-## System-1: `laya` vs. `kev-0.8b` (`#75`)
+## System-1: Laya vs. Nehanda Decision v1 (`#75`)
 
 `lib/system1.mjs` (`applySystem1Engine`, `initSystem1Engine`) supports runtime and startup switching between two System-1 backends:
 
-| Engine | Transport | Notes |
-|---|---|---|
-| **`laya`** *(default)* | Shared Unix-socket daemon (`lib/laya_sidecar.mjs` → `lib/scripts/laya_worker.py`) | Requires `NEHANDA_HOME/.laya-ready` and `venv/bin/python`; loads both `english` and `multilingual` checkpoints (`ensureLayaReady`). |
-| **`kev-0.8b`** | HTTP `POST /v1/systemone` (`lib/kev.mjs`) | Uses `createKevPredict` and `probeKevServer` with `AbortSignal.timeout` (`coldTimeoutMs: 90000`, `timeoutMs: 3000`). Preflight-probed before persisting via `/config`. |
+| Engine | Config Key | Transport | Notes |
+|---|---|---|---|
+| **Laya** *(default)* | `laya` | Shared Unix-socket daemon (`lib/laya_sidecar.mjs` → `lib/scripts/laya_worker.py`) | Requires `NEHANDA_HOME/.laya-ready` and `venv/bin/python`; loads both `english` and `multilingual` checkpoints (`ensureLayaReady`). |
+| **[Nehanda Decision v1](https://huggingface.co/asoba/nehanda-decision-v1)** (`asoba/nehanda-decision-v1`) | `kev-0.8b` | HTTP `POST /v1/systemone` (`lib/kev.mjs`) | 0.8B open-weight decision model; uses `createKevPredict` and `probeKevServer` with `AbortSignal.timeout` (`coldTimeoutMs: 90000`, `timeoutMs: 3000`). Preflight-probed before persisting via `/config`. |
 
 Both engines plug into `lib/laya.mjs` via `setLayaPredictOverride` / `clearLayaPredictOverride`, and `lib/settings.mjs` validates the `system1` configuration block (`engine`, `kevUrl`, `timeoutMs`, `coldTimeoutMs`) fail-loud.
 

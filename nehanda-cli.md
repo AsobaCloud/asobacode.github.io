@@ -41,7 +41,7 @@ layout: default
 ## Key Capabilities in v2
 
 - **One Model, One Tool Loop (`v2/lib/loop.mjs`):** Native OpenAI-compatible tool calling (`v2/lib/providers/openai.mjs`) with deterministic stagnation recovery, cancellation checks (`Esc`), and checkpointed state.
-- **Dual-Process System-1 Control Plane:** Routes typed decisions (`noul`, `choice`) through the shared [Laya](https://huggingface.co/convaiinnovations/laya) Unix-socket daemon or a `kev-0.8b` HTTP backend (`lib/system1.mjs`), keeping session history and Jev-Mem strictly separated.
+- **Dual-Process System-1 Control Plane:** Routes typed decisions (`noul`, `choice`) through the shared [Laya](https://huggingface.co/convaiinnovations/laya) Unix-socket daemon or [Nehanda Decision v1](https://huggingface.co/asoba/nehanda-decision-v1) (`asoba/nehanda-decision-v1`, configured as `kev-0.8b` in `lib/system1.mjs`), keeping session history and Jev-Mem strictly separated.
 - **Deterministic 11-Phase SDLC (`v2/lib/workflow/machine.mjs`):** Enforces `idle → explore → diagnose → create_issue → create_tests → planning → implement → verify → safety → confirm_fix → done` with dual-gate sufficiency/grounding checks, JUnit/LCOV evidence binding, and ≥ 70% changed-production branch coverage.
 - **Permission & Sandbox Boundary:** Phase-scoped tool admission (`v2/lib/execution/permissions.mjs`), symlink-canonical path containment (`resolveWithinWorkspace`), and OS-primitives sandboxing (macOS Seatbelt / Linux `bwrap`).
 - **ODSE Energy Normalization:** `lib/energy-middleware.mjs` normalizes MCP telemetry across 20+ solar/BESS/wind OEMs to [ODS-E](https://opendataschema.energy).

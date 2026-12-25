@@ -7,7 +7,7 @@ nav_order: 9
 
 # Diagnostics & Runbooks (System-1 & Jev-Mem)
 
-Use this runbook to verify **Laya / `kev-0.8b` (System-1)** health, capture `stderr` diagnostics while the Ink TUI is running, and inspect SQLite state in `~/.config/nehanda/ona-v2-session.db`.
+Use this runbook to verify **Laya / Nehanda Decision v1 (`kev-0.8b`)** System-1 health, capture `stderr` diagnostics while the Ink TUI is running, and inspect SQLite state in `~/.config/nehanda/ona-v2-session.db`.
 
 ---
 

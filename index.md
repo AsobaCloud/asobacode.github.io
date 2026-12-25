@@ -27,8 +27,8 @@ layout: default
   <div class="section-cards">
 
     <div class="section-card">
-      <h3>🧠 Nehanda v3.1</h3>
-      <p>Fine-tuned Qwen3.6-27B epistemic researcher LLM with DPO training for anti-sycophancy and anti-fabrication. Scores <strong>82.21% on FACTS Grounding</strong> — on par with Gemini 2.5 Pro, Claude 3.5 Sonnet, and GPT-4o. Open weights.</p>
+      <h3>🧠 Nehanda v4</h3>
+      <p>Open-weight 27B epistemic models on abliterated Qwen3.8-27B (<code>qwen3_5</code>): <strong>Nehanda v4.3 Base</strong> scores <strong>87.21% on FACTS Grounding</strong> (above GPT-4o and Gemma 3 27B), alongside <strong>Nehanda v4.2 Research</strong> (32K browser-tool synthesis) and <strong>Nehanda Decision v1</strong> (0.8B System-1 control plane).</p>
       <a href="/nehanda-model" class="section-link">Learn more →</a>
     </div>
 

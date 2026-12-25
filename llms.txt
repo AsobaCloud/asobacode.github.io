@@ -16,12 +16,15 @@ Diagnostics & Runbooks: https://code.asoba.co/nehanda-cli-diagnostics
 Model Evaluation (L0-L5): https://code.asoba.co/nehanda-cli-evaluation
 Database & Events (Schema v5): https://code.asoba.co/nehanda-cli-database
 
-## Nehanda v3
+## Nehanda v4 & Nehanda Decision v1
 
-Fine-tuned Qwen3.6-27B for RAG synthesis. Scores 88.7% on FACTS Grounding, surpassing Gemini 2.5 Pro, Claude 3.5 Sonnet, and GPT-4o. Trained for ~$135 of GPU time on a single NVIDIA L40S. Open weights.
+Open-weight model library on abliterated Qwen3.8-27B (`qwen3_5` hybrid Gated DeltaNet + Gated Attention), plus a 0.8B System-1 decision model.
 
-Model: https://huggingface.co/asoba/nehanda-v3-27b
-GGUF: https://huggingface.co/asoba/nehanda-rag-synthesis-27b-gguf
+- **Nehanda v4.3 Base (`asoba/nehanda-v4.3-27B` / `asoba/nehanda-v4.3-GGUF`):** Scores **87.21%** on FACTS Grounding (750/860 majority vote on the 3-judge panel), built for single-turn RAG and document synthesis.
+- **Nehanda v4.2 Research (`asoba/nehanda-v4.2-27B-research`):** Scores **70.35%** on FACTS Grounding; 32,768-token OpenResearcher multi-turn `browser_search` / `browser_open` / `browser_find` synthesis.
+- **Nehanda Decision v1 (`asoba/nehanda-decision-v1`):** 0.8B System-1 decision model used by `nehanda-cli` (configured via `kev-0.8b` in `lib/system1.mjs`).
+- **Nehanda v3.1 (`asoba/nehanda-v3-27b`):** Preceding Qwen3.6-27B baseline scoring **82.21%** on FACTS Grounding.
+
 Documentation: https://code.asoba.co/nehanda-model
 
 ## MCP Servers

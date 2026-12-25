@@ -38,7 +38,7 @@ node /path/to/nehanda-cli/v2/bin/cli.mjs
 | `/help` | Lists all available commands and flags |
 | `/model` | Launches the interactive provider and model configuration wizard |
 | `/key <provider> [KEY]` | Saves or updates an API key with masked input and transcript redaction |
-| `/config` | Read-only inspection of active provider, model, endpoint latency, and System-1 engine (`laya` / `kev-0.8b`) |
+| `/config` | Read-only inspection of active provider, model, endpoint latency, and System-1 engine (`laya` / Nehanda Decision v1 `kev-0.8b`) |
 | `/clear` | Clears the active conversation transcript |
 | `/exit` | Gracefully closes the TUI |
 
