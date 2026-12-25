@@ -12,14 +12,8 @@ Nehanda CLI v2 mounts an [Ink](https://github.com/vadimdemedes/ink) terminal int
 ## Launching the TUI
 
 ```bash
-# Active v2 entry point
 nehanda
-
-# Direct checkout invocation
-node /path/to/nehanda-cli/v2/bin/cli.mjs
 ```
-
-*(Legacy v1 aliases `ona` and `ona-code` are deprecated.)*
 
 ## v2 Lifecycle & Recovery Commands
 

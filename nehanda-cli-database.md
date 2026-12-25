@@ -15,8 +15,7 @@ Nehanda CLI v2 persists all session state, execution provenance, Jev-Mem graphs,
 
 | Setting | Value |
 |---|---|
-| **v2 Default Path** | `~/.config/nehanda/ona-v2-session.db` (`NEHANDA_DIR` + `NEHANDA_V2='1'`) |
-| **v1 Legacy Path** | `~/.config/nehanda/ona-session.db` (sunsetting) |
+| **Default Path** | `~/.config/nehanda/ona-v2-session.db` (`NEHANDA_DIR`) |
 | **Schema Version** | `SCHEMA_VERSION = 5` (`schema.sql` and `v2/schema.sql` are byte-identical) |
 | **Journal Mode** | `WAL` (Write-Ahead Logging) |
 

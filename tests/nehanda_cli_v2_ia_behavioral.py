@@ -72,8 +72,25 @@ def test_overview_v2():
 def test_getting_started_v2():
     gs = read("nehanda-cli-getting-started.md")
     assert "ona-v2-session.db" in gs, "Getting Started must reference ona-v2-session.db"
-    assert "NEHANDA_V2=1" in gs or "v2/bin/cli.mjs" in gs, "Getting Started must document v2 entry"
-    assert re.search(r"deprecated|sunsetting", gs, re.IGNORECASE), "Getting Started must mark ona/ona-code as deprecated v1"
+    assert "nehanda" in gs, "Getting Started must document nehanda CLI"
+    for noise in ["sunsetting", "ona-code", "bin/agent.mjs"]:
+        assert noise not in gs, f"Getting Started must not contain internal v1 noise '{noise}'"
+
+
+def test_no_internal_v1_noise():
+    for page in [
+        "nehanda-cli.md",
+        "nehanda-cli-getting-started.md",
+        "nehanda-cli-architecture.md",
+        "nehanda-cli-repl.md",
+        "nehanda-cli-database.md",
+        "nehanda-cli-configuration.md",
+        "nehanda-cli-tools.md",
+        "nehanda-cli-sdlc.md",
+    ]:
+        content = read(page)
+        for noise in ["sunsetting", "Legacy v1", "ona-code", "lib/orchestrate.mjs", "bin/agent.mjs"]:
+            assert noise not in content, f"{page} must not contain internal v1 noise '{noise}'"
 
 
 def test_architecture_v2():
@@ -102,7 +119,7 @@ def test_database_and_config_v2():
     assert "v2_task" in db or "v2_" in db, "nehanda-cli-database.md must document v2_* event types"
 
     cfg = read("nehanda-cli-configuration.md")
-    assert "NEHANDA_V2" in cfg, "nehanda-cli-configuration.md must document NEHANDA_V2"
+    assert "NEHANDA_DIR" in cfg, "nehanda-cli-configuration.md must document NEHANDA_DIR"
     assert "NEHANDA_BASE_URL" in cfg, "nehanda-cli-configuration.md must document NEHANDA_BASE_URL"
 
 
@@ -138,6 +155,7 @@ if __name__ == "__main__":
         test_layout_dynamic_nav_and_search_shortcut,
         test_overview_v2,
         test_getting_started_v2,
+        test_no_internal_v1_noise,
         test_architecture_v2,
         test_repl_and_providers_v2,
         test_database_and_config_v2,

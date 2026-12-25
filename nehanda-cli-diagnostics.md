@@ -31,8 +31,8 @@ bash lib/scripts/ensure-laya-env.sh
 The Ink TUI occupies the alternate screen, so redirect `stderr` to a file in **Terminal 1** and inspect it from **Terminal 2**:
 
 ```bash
-# Terminal 1: launch v2 TUI with stderr captured
-NEHANDA_V2=1 node ./bin/nehanda-ui.mjs 2> /tmp/nehanda-stderr.log
+# Terminal 1: launch TUI with stderr captured
+nehanda 2> /tmp/nehanda-stderr.log
 ```
 
 ### Log Tag Reference

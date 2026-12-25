@@ -22,11 +22,9 @@ layout: default
     Get Started →
   </a>
   <p class="quick-start-subtext">
-    An agentic terminal TUI and governed SDLC harness (<code>@asobacloud/nehanda</code> v2.0.0) for energy systems research and software development. Powered by a dual-process System-1/System-2 architecture, an 11-phase deterministic SDLC controller (<code>v2/lib/controller.mjs</code>), OS-primitives sandbox confinement, ODSE multi-OEM telemetry normalization, and a local SQLite audit trail (<code>~/.config/nehanda/ona-v2-session.db</code>, Schema v5).
+    An agentic terminal TUI and governed SDLC harness (<code>@asobacloud/nehanda</code> v2.0.0) for energy systems research and software development. Powered by a dual-process System-1/System-2 architecture, an 11-phase deterministic SDLC workflow, OS-primitives sandbox confinement, ODSE multi-OEM telemetry normalization, and a local SQLite audit trail (<code>~/.config/nehanda/ona-v2-session.db</code>, Schema v5).
   </p>
 </div>
-
-> **v2 is the active product:** All active development targets **v2** (`nehanda` / `v2/bin/cli.mjs` / `NEHANDA_V2=1`). Legacy v1 (`bin/agent.mjs`, `ona`, `ona-code`, `lib/orchestrate.mjs`) is sunsetting.
 
 ## Explore the Documentation
 

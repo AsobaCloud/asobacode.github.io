@@ -7,9 +7,7 @@ nav_order: 1
 
 # Getting Started with Nehanda CLI
 
-Install **Nehanda CLI v2** (`@asobacloud/nehanda` v2.0.0), provision the Laya System-1 control plane, configure your inference provider, and run your first governed session.
-
-> **v2 Active Surface:** `nehanda` (entry `v2/bin/cli.mjs`, or `NEHANDA_V2=1` with `bin/nehanda-ui.mjs`) is the active v2 product. Legacy v1 binaries (`ona`, `ona-code` → `bin/agent.mjs`) are **deprecated and sunsetting**.
+Install **Nehanda CLI** (`@asobacloud/nehanda` v2.0.0), provision the Laya System-1 control plane, configure your inference provider, and run your first governed session.
 
 ## Requirements
 
@@ -36,24 +34,15 @@ cd nehanda-cli
 npm install
 ```
 
-## 2. Launching Nehanda v2
+## 2. Launching Nehanda
 
 Launch the interactive Ink TUI from your target workspace:
 
 ```bash
-# Active v2 entry point
 nehanda
-
-# Or directly from a source checkout
-node /path/to/nehanda-cli/v2/bin/cli.mjs
-
-# Or explicitly with NEHANDA_V2=1
-NEHANDA_V2=1 node /path/to/nehanda-cli/bin/nehanda-ui.mjs
 ```
 
-*(Deprecated v1 aliases `ona` and `ona-code` invoke `bin/agent.mjs` and are sunsetting.)*
-
-On first startup, v2:
+On first startup, Nehanda:
 1. Verifies Laya readiness via `ensureLayaReady()` (`NEHANDA_HOME/.laya-ready` and `venv/bin/python`).
 2. Resolves your workspace root via `git rev-parse --show-toplevel` (falling back to `cwd`).
 3. Opens the local SQLite database at `~/.config/nehanda/ona-v2-session.db` (Schema v5, WAL mode).

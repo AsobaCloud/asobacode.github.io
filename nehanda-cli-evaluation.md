@@ -28,10 +28,10 @@ git init
 npm init -y
 ```
 
-Launch Nehanda v2 from inside `/tmp/ona-model-eval`:
+Launch Nehanda from inside `/tmp/ona-model-eval`:
 
 ```bash
-NEHANDA_V2=1 node "$HOME/Workbench/nehanda-cli/v2/bin/cli.mjs" 2> /tmp/nehanda-stderr.log
+nehanda 2> /tmp/nehanda-stderr.log
 ```
 
 Select or configure your target model via `/model` (or `NEHANDA_BASE_URL` before launch).

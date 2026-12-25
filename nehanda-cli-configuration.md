@@ -23,7 +23,6 @@ Nehanda CLI v2 uses `lib/settings.mjs` (`File > DB > Defaults`) with fail-loud v
 
 | Variable | Default | Purpose |
 |---|---|---|
-| `NEHANDA_V2` | `'1'` (via `v2/bin/cli.mjs`) | Selects v2 mode and `ona-v2-session.db` |
 | `NEHANDA_DIR` | `~/.config/nehanda` | Directory for `ona-v2-session.db` |
 | `NEHANDA_HOME` | `~/.nehanda` | Directory for Laya `venv` and `.laya-ready` marker |
 | `NEHANDA_BASE_URL` | `https://nehanda-ml.asoba.co/v1` | Override System-2 OpenAI-compatible base URL |
@@ -37,8 +36,6 @@ Nehanda CLI v2 uses `lib/settings.mjs` (`File > DB > Defaults`) with fail-loud v
 | `LAYA_SINGLE_WINDOW_TOKENS` | `8192` | Worker single-window token limit |
 | `LAYA_MAX_BATCH` | `8` | Worker max batch size |
 | `NEHANDA_SANDBOX_ALLOWLIST` | unset | Comma-separated hostnames allowed from OS sandbox |
-
-*(Legacy v1 variables such as `AGENT_SDLC_DB` and `SDLC_DISABLE_ALL_HOOKS` belong to v1 hook machinery; `V2_MODEL` / `V2_BASE_URL` / `V2_API_KEY` exist only in unused `v2/app.mjs` scaffolding.)*
 
 ---
 

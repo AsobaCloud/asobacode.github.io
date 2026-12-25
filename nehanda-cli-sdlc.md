@@ -9,7 +9,7 @@ nav_order: 4
 
 Nehanda CLI supports two deterministic execution workflows:
 
-1. **Interactive Mode** — A paired, 11-phase governed state machine (`lib/workflow.mjs`, `lib/orchestrate.mjs`) for exploration, diagnosis, human-gated planning, TDD, and commit sign-off.
+1. **Interactive Mode** — A paired, 11-phase governed state machine (`lib/workflow.mjs`, `v2/lib/controller.mjs`) for exploration, diagnosis, human-gated planning, TDD, and commit sign-off.
 2. **Batch Mode** — An unattended, deterministic loop (`nehanda --mode batch`) that consumes an **already-approved plan** from Interactive Mode, atomizes it into single-action Task IDs, and executes one task per turn with saved proof artifacts.
 
 LLM prose, model claims, or arbitrary terminal commands cannot authorize phase transitions, skip gates, or mark batch tasks complete. If required execution evidence is missing or invalid, the harness rejects the transition and enforces the legal retry or escalation path.
@@ -378,7 +378,7 @@ Transitions are strictly validated by `canTransition()` and `MANDATE_REJECT_REAS
 
 ## Tool Availability by Phase (Interactive Mode)
 
-Tools are strictly masked at the orchestrator boundary (`filterToolsByPhase` in `lib/orchestrate.mjs`) and the execution boundary (`lib/tools.mjs`). A model attempt to call an unauthorized tool is intercepted and returned as an error result:
+Tools are strictly masked at the controller boundary (`v2/lib/workflow/machine.mjs`) and the execution boundary (`v2/lib/execution/permissions.mjs`). A model attempt to call an unauthorized tool is intercepted and returned as an error result:
 
 ```text
 Tool Write is not available in explore phase. Use Read, Glob, or Grep to gather evidence and let the SDLC harness own phase transitions.

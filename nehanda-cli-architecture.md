@@ -7,11 +7,9 @@ nav_order: 3
 
 # v2 System Architecture
 
-Nehanda CLI v2 is built around **one model, one tool loop, and a deterministic phase controller**, separating session history from Jev-Mem recall and enforcing permissions at the tool boundary.
+Nehanda CLI is built around **one model, one tool loop, and a deterministic phase controller**, separating session history from Jev-Mem recall and enforcing permissions at the tool boundary.
 
-> **v1 Sunsetting Boundary:** Legacy v1 files (`bin/agent.mjs`, `lib/orchestrate.mjs`, `lib/compact.mjs`, and the non-v2 `applyDiffBlocks` branch of `bin/nehanda-ui.mjs`) are deprecated. All active execution routes through `v2/bin/cli.mjs` (`NEHANDA_V2=1`).
-
-## v2 Boot Chain
+## Boot Chain
 
 1. **`v2/bin/cli.mjs`** — Sets `process.env.NEHANDA_V2 = '1'` and delegates to `bin/nehanda-ui.mjs`.
 2. **`bin/nehanda-ui.mjs`** (v2 branch) — Mounts the Ink TUI, resolves the workspace (`git rev-parse --show-toplevel`), creates the OpenAI-compatible provider (`createV2Provider`, default `https://nehanda-ml.asoba.co/v1`), registers sandboxed explore tools (`Read`, `Glob`, `Grep`, `NotebookRead`), and initializes `createController`.

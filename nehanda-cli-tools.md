@@ -11,10 +11,9 @@ Nehanda CLI v2 registers tools through `v2/lib/tools/index.mjs` and `lib/tools.m
 
 ---
 
-## Tool Calling Model (Native + Legacy Rescue)
+## Tool Calling Model
 
-- **v2 Primary Path:** `v2/lib/providers/openai.mjs` passes phase-admitted tool schemas natively to OpenAI-compatible `/chat/completions` endpoints. Failed tool executions are returned to the model as structured error results rather than crashing the loop.
-- **Legacy `[TOOL_CALL]` Rescue:** For older v1 proxy deployments that strip `tools` arrays, `lib/orchestrate.mjs` supported prompt-injected `[TOOL_CALL]` parsing.
+`v2/lib/providers/openai.mjs` passes phase-admitted tool schemas natively to OpenAI-compatible `/chat/completions` endpoints. Failed tool executions are returned to the model as structured error results rather than crashing the loop.
 
 ---
 
